@@ -289,8 +289,10 @@ const stOf=id=>ST[id]||{};
 const fmt3=n=>String(Math.round(n*1000)/1000);
 const discOf=id=>{const d=Math.round(+stOf(id).discount||0);return d>0&&d<100?d:0};
 const priceOf=(id,base)=>{const d=discOf(id);return d?Math.round(base*(100-d)*10)/1000:base};
-const maxOf=id=>{const s=stOf(id);return s.status==='soldout'?0:s.status==='limited'?Math.max(0,Math.min(20,Math.floor(+s.left||0))):20};
-const badge=id=>{const s=stOf(id),d=discOf(id);let b='';if(maxOf(id)===0)b+='<span class="st out">نفذ</span>';else if(s.status==='limited')b+=`<span class="st lim">كمية محدودة: باقي ${maxOf(id)}</span>`;if(d&&maxOf(id)>0)b+=`<span class="st disc">خصم ${d}%</span>`;return b?`<div class="sts">${b}</div>`:''};
+const hasStock=id=>typeof stOf(id).left==='number';
+const leftOf=id=>Math.max(0,Math.floor(stOf(id).left||0));
+const maxOf=id=>stOf(id).status==='soldout'?0:hasStock(id)?Math.min(20,leftOf(id)):20;
+const badge=id=>{const s=stOf(id),d=discOf(id);let b='';if(maxOf(id)===0)b+='<span class="st out">نفذ</span>';else if(hasStock(id))b+=`<span class="st lim">المتبقي في المخزون: ${leftOf(id)}</span>`;if(d&&maxOf(id)>0)b+=`<span class="st disc">خصم ${d}%</span>`;return b?`<div class="sts">${b}</div>`:''};
 const priceHTML=(id,base)=>{const n=priceOf(id,base);return `<b>${fmt3(n)}</b><span>ر.ع</span>`+(n!==base?`<s>${fmt3(base)} ر.ع</s>`:'')};
 const buyBtn=(id,label)=>maxOf(id)===0?'<span class="btn off" aria-disabled="true">نفذ</span>':`<a class="btn pri" href="#order" data-pick="${id}">${label}</a>`;
 const renderCards=()=>{document.getElementById('cards').innerHTML=products.map(p=>`<article class="card${maxOf(p.id)===0?' gone':''}"><div class="pic${p.wide?' wide':''}"><img src="img/${p.img}.jpg" alt="${p.name}" loading="lazy"></div><div class="body"><span class="tag ${p.tag[1]}">${p.tag[0]}</span><h3>${p.name}</h3>${badge(p.id)}<p>${p.text}</p><div class="price">${priceHTML(p.id,+p.price)}</div>${buyBtn(p.id,'اطلب')}</div></article>`).join('')};
@@ -340,6 +342,7 @@ const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return pric
 const qty={};shop.forEach(x=>qty[x.id]=0);
 const renderQty=()=>{$('qtyList').innerHTML=shop.map(x=>`<div class="qrow${maxOf(x.id)===0?' gone':''}"><div class="qn">${x.n}<small>${fmt3(x.p)} ر.ع${x.p!==x.b?' (بدل '+fmt3(x.b)+')':''}${x.s?' · '+x.s:''}</small>${badge(x.id)}</div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output id="q-${x.id}">0</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}">+</button></div></div>`).join('')};
 renderQty();
+window.PRODUCT_IDS=shop.map(x=>x.id);
 window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);renderCards();renderPacks();renderQty();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
 const fmt=n=>String(Math.round(n*1000)/1000);
 const FEE={'مكتب':1,'الموقع':2};
@@ -388,7 +391,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();
  (async()=>{
   const sig=JSON.stringify(chosen.map(x=>[x.id,qty[x.id]]));let oid='';
   if(window.__pend&&window.__pend.sig===sig)oid=window.__pend.oid;
-  else{const lim=chosen.filter(x=>stOf(x.id).status==='limited').map(x=>[x.id,qty[x.id],x.n]);
+  else{const lim=chosen.filter(x=>hasStock(x.id)).map(x=>[x.id,qty[x.id],x.n]);
    try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim)}
    catch(x){if(x&&x.message==='stock'){$('oErr').textContent=x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفذ.`;btn.disabled=false;btn.textContent='أرسل الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
@@ -418,11 +421,11 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
  const db=getFirestore(initializeApp(m.firebaseConfig));
  window.nextOrderId=async(lim=[])=>{const ref=doc(db,'counters','orders');
   const n=await runTransaction(db,async t=>{const s=await t.get(ref);const ups=[];
-   for(const [id,q,name] of lim){const r=doc(db,'stock',id);const d=await t.get(r);const left=d.exists()?d.data().left:0;if(left<q){const e=new Error('stock');e.item=name;e.left=left;throw e}ups.push([r,left-q])}
+   for(const [id,q,name] of lim){const r=doc(db,'stock',id);const d=await t.get(r);if(!d.exists())continue;const left=d.data().left;if(left<q){const e=new Error('stock');e.item=name;e.left=left;throw e}ups.push([r,left-q])}
    const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});for(const [r,v] of ups)t.update(r,{left:v});return cur});
   return 'jd'+String(n).padStart(3,'0')};
  window.reloadProducts=async()=>{const p=await getDoc(doc(db,'settings','products'));const it=p.exists()?(p.data().items||{}):{};
-  await Promise.all(Object.keys(it).filter(k=>it[k]&&it[k].status==='limited').map(async k=>{const s=await getDoc(doc(db,'stock',k));it[k]={...it[k],left:s.exists()?s.data().left:0}}));
+  await Promise.all((window.PRODUCT_IDS||[]).map(async k=>{const s=await getDoc(doc(db,'stock',k));if(s.exists()&&typeof s.data().left==='number')it[k]={...(it[k]||{}),left:s.data().left}}));
   if(window.applyProducts)window.applyProducts(it)};
  window.reloadProducts().catch(()=>{});
  const s=await getDoc(doc(db,'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);
