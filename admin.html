@@ -55,11 +55,11 @@ button.sec{background:transparent;color:var(--teal)}
 import { firebaseConfig, ADMIN_EMAIL, isConfigured, SDK } from "./firebase-config.js";
 const $ = i => document.getElementById(i);
 const F = ["bank","holder","account","transfer","note"], ids = {bank:"pBank",holder:"pHolder",account:"pAccount",transfer:"pTransfer",note:"pNote"};
-if (!isConfigured()) { $("cfgMsg").hidden = false; }
+let ok = isConfigured(), sdk = [];
+if (ok) { try { sdk = await Promise.all(["app","auth","firestore"].map(n => import(SDK + "/firebase-" + n + ".js"))); } catch { ok = false; $("cfgMsg").textContent = "ما قدرت أوصل لـ Firebase من هنا. افتحي الصفحة من رابط الموقع."; } }
+if (!ok) { $("cfgMsg").hidden = false; }
 else {
-  const { initializeApp } = await import(SDK + "/firebase-app.js");
-  const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(SDK + "/firebase-auth.js");
-  const { getFirestore, doc, getDoc, setDoc, serverTimestamp } = await import(SDK + "/firebase-firestore.js");
+  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }, { getFirestore, doc, getDoc, setDoc, serverTimestamp }] = sdk;
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), ref = doc(db, "settings", "payment");
   onAuthStateChanged(auth, async user => {
     const admin = user && user.email === ADMIN_EMAIL;
