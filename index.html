@@ -106,6 +106,8 @@ legend{font-weight:700;color:var(--purple);padding:0 8px}
 .stepper button{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--purple);cursor:pointer;border-radius:50%}
 .stepper output{width:28px;text-align:center;font-weight:700}
 .ototal{display:flex;align-items:baseline;gap:8px;font-size:18px}
+.ototal small{color:var(--soft);font-size:15px}
+.fee{margin:0;color:var(--soft);font-weight:500}
 .ototal b{font-size:38px;color:var(--purple)}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .info label{display:grid;gap:6px;font-weight:500}
@@ -208,7 +210,7 @@ footer p{margin-top:6px}
  <p class="ship">التوصيل عبر شركة جيناكم</p>
  <form id="orderForm" class="oform" novalidate method="post" enctype="multipart/form-data"><input type="hidden" name="order_id" id="hOrder"><input type="hidden" name="items" id="hItems"><input type="hidden" name="total" id="hTotal"><input type="hidden" name="delivery" id="hDelivery"><input type="hidden" name="gift" id="hGift">
   <fieldset class="items"><legend>المنتجات</legend><div id="qtyList"></div></fieldset>
-  <div class="ototal"><span>المجموع</span><b id="total">0</b><span>ر.ع</span></div>
+  <div class="ototal"><span>المجموع</span><b id="total">0</b><span>ر.ع</span><small id="feeNote"></small></div>
   <fieldset class="info"><legend>بياناتكم</legend>
    <label>الدولة<select id="oCountry" name="country"></select></label>
    <label>الاسم<input id="oName" name="name" autocomplete="name" required></label>
@@ -219,7 +221,9 @@ footer p{margin-top:6px}
   <fieldset class="info" id="shipBox"><legend>التوصيل</legend>
    <label class="om">المحافظة<select id="oGov" name="governorate"><option value="">اختاروا المحافظة</option></select></label>
    <label class="om">الولاية<select id="oWil" name="wilayat" disabled><option value="">اختاروا المحافظة أول</option></select></label>
-   <div class="wide radios om" role="radiogroup" aria-label="التوصيل إلى"><span>التوصيل إلى</span><label><input type="radio" name="dest_choice" id="dOffice" value="مكتب"> مكتب</label><label><input type="radio" name="dest_choice" id="dBranch" value="فرع"> فرع</label></div>
+   <div class="wide radios om" role="radiogroup" aria-label="التوصيل إلى"><span>التوصيل إلى</span><label><input type="radio" name="dest_choice" id="dOffice" value="مكتب"> مكتب جيناكم · 1 ر.ع</label><label><input type="radio" name="dest_choice" id="dSite" value="الموقع"> الموقع (منزل، شقة، مكتب) · 2 ر.ع</label></div>
+   <label class="om wide" id="omAddrWrap" hidden>عنوان الموقع<input id="oOmAddr" name="om_address" autocomplete="street-address"></label>
+   <p class="wide gc fee" hidden>رسوم التوصيل تتحدد بعد الطلب</p>
    <label class="gc" hidden>المدينة<input id="oCity" name="city" autocomplete="address-level2"></label>
    <label class="gc wide" hidden>العنوان<input id="oAddr" name="address" autocomplete="street-address"></label>
   </fieldset>
@@ -307,20 +311,24 @@ $('oCountry').innerHTML=GCC.map(c=>`<option>${c[0]}</option>`).join('');
 const cty=()=>GCC.find(c=>c[0]===$('oCountry').value)||GCC[0];
 const setCountry=()=>{const c=cty(),om=c[0]==='عُمان';document.querySelectorAll('#shipBox .om').forEach(x=>x.hidden=!om);document.querySelectorAll('#shipBox .gc').forEach(x=>x.hidden=om);
  $('phoneLbl').textContent=`رقم الهاتف (${c[2]} أرقام، ${c[1]})`;$('giftLbl').textContent=`رقم المُهدى له (${c[2]} أرقام، ${c[1]})`;for(const i of['oPhone','oGiftPhone'])$(i).maxLength=c[2]};
-$('oCountry').addEventListener('change',setCountry);
+$('oCountry').addEventListener('change',()=>{setCountry();sync()});
 const shop=[...products.map(p=>({id:p.id,n:p.name,p:+p.price})),...packs.map(k=>({id:k.id,n:k.n,p:+k.p,s:'مفكرة + تقويم حائط + ملصقات'}))];
 const qty={};shop.forEach(x=>qty[x.id]=0);
 $('qtyList').innerHTML=shop.map(x=>`<div class="qrow"><div class="qn">${x.n}<small>${x.p} ر.ع${x.s?' · '+x.s:''}</small></div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output id="q-${x.id}">0</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}">+</button></div></div>`).join('');
 const fmt=n=>String(Math.round(n*1000)/1000);
+const FEE={'مكتب':1,'الموقع':2};
 const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
-const sync=()=>{shop.forEach(x=>$('q-'+x.id).textContent=qty[x.id]);$('total').textContent=fmt(shop.reduce((t,x)=>t+x.p*qty[x.id],0));
- const digi=qty.digi>0,phys=shop.some(x=>x.id!=='digi'&&qty[x.id]>0);
+const sync=()=>{shop.forEach(x=>$('q-'+x.id).textContent=qty[x.id]);
+ const digi=qty.digi>0,phys=shop.some(x=>x.id!=='digi'&&qty[x.id]>0),om=cty()[0]==='عُمان',dc=radio('dest_choice'),fee=phys&&om?(FEE[dc]||0):0;
+ $('total').textContent=fmt(shop.reduce((t,x)=>t+x.p*qty[x.id],0)+fee);
+ $('feeNote').textContent=!phys?'':om?(fee?`شامل التوصيل ${fee} ر.ع`:'بدون التوصيل'):'بدون التوصيل، رسومه تتحدد بعد الطلب';
+ if(om)$('omAddrWrap').hidden=dc!=='الموقع';
  $('digiSizeWrap').hidden=!digi;$('shipBox').hidden=digi&&!phys;$('giftWrap').hidden=radio('gift_choice')!=='نعم';
  try{localStorage.setItem('m27qty',JSON.stringify(qty))}catch(e){}};
 try{const q=JSON.parse(localStorage.getItem('m27qty')||'{}');for(const k in q)if(k in qty)qty[k]=Math.max(0,Math.min(20,q[k]|0))}catch(e){}
 $('qtyList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;qty[id]=Math.max(0,Math.min(20,qty[id]+(+b.dataset.d)));sync()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-pick]');if(!a)return;const id=a.dataset.pick;if(qty[id]===0)qty[id]=1;sync();$('oDone').hidden=true;$('orderForm').hidden=false});
-document.addEventListener('change',e=>{if(e.target.name==='gift_choice')sync()});
+document.addEventListener('change',e=>{if(e.target.name==='gift_choice'||e.target.name==='dest_choice')sync()});
 for(const i of['oPhone','oGiftPhone'])$(i).addEventListener('input',e=>{const t=e.target,c=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,cty()[2]);if(c!==t.value)t.value=c});
 $('orderForm').addEventListener('submit',e=>{e.preventDefault();
  const v=i=>$(i).value.trim();const chosen=shop.filter(x=>qty[x.id]>0);const err=[];
@@ -333,16 +341,19 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();
  if(digi&&!v('oSize'))err.push('اختاروا مقاس النسخة الرقمية');
  if(phys&&om&&!v('oGov'))err.push('اختاروا المحافظة');
  if(phys&&om&&!v('oWil'))err.push('اختاروا الولاية');
- if(phys&&om&&!radio('dest_choice'))err.push('اختاروا التوصيل لمكتب أو فرع');
+ if(phys&&om&&!radio('dest_choice'))err.push('اختاروا التوصيل لمكتب جيناكم أو للموقع');
+ if(phys&&om&&radio('dest_choice')==='الموقع'&&!v('oOmAddr'))err.push('اكتبوا عنوان الموقع');
  if(phys&&!om&&!v('oCity'))err.push('اكتبوا المدينة');
  if(phys&&!om&&!v('oAddr'))err.push('اكتبوا العنوان');
  if(!gift)err.push('اختاروا إذا الطلب هدية أو لا');
  if(gift==='نعم'&&!re.test(v('oGiftPhone')))err.push('رقم المُهدى له لازم يكون '+C2[2]+' أرقام');
  if(!file)err.push('أرفقوا الإيصال');
  $('oErr').textContent=err.join('، ');if(err.length)return;
+ const fee=phys&&om?FEE[radio('dest_choice')]:0;
  const L=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${v('oSize')})`:''));
+ if(phys)L.push(om?'التوصيل: '+fee+' ر.ع':'التوصيل: يتحدد بعد الطلب');
  L.push('المجموع: '+$('total').textContent+' ر.ع','','الاسم: '+v('oName'),'الهاتف: '+C2[1]+' '+v('oPhone'),'البريد: '+v('oEmail'));
- if(phys&&om)L.push('الدولة: عُمان','المحافظة: '+v('oGov'),'الولاية: '+v('oWil'),'التوصيل إلى: '+radio('dest_choice')+' (جيناكم)');
+ if(phys&&om)L.push('الدولة: عُمان','المحافظة: '+v('oGov'),'الولاية: '+v('oWil'),'التوصيل إلى: '+(radio('dest_choice')==='مكتب'?'مكتب جيناكم':'الموقع: '+v('oOmAddr'))+' (جيناكم)');
  if(phys&&!om)L.push('الدولة: '+C2[0],'المدينة: '+v('oCity'),'العنوان: '+v('oAddr'));
  L.push('هدية: '+gift);if(gift==='نعم')L.push('رقم المُهدى له: '+C2[1]+' '+v('oGiftPhone'));
  if(v('oNote'))L.push('ملاحظات العميل: '+v('oNote'));
@@ -350,7 +361,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();
  const d=new Date(),pad=n=>String(n).padStart(2,'0'),oid='M27-'+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
  L.unshift('رقم الطلب: '+oid,'');
  const C=window.EMAILJS_CONFIG||{},ready=window.emailjs&&!/^YOUR_/.test(C.publicKey||'YOUR_')&&!/^YOUR_/.test(C.serviceId||'YOUR_')&&!/^YOUR_/.test(C.templateId||'YOUR_');
- const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${v('oSize')})`:'')).join('\n'),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),country:phys?C2[0]:'—',governorate:phys&&om?v('oGov'):'—',wilayat:phys&&om?v('oWil'):'—',city:phys&&!om?v('oCity'):'—',address:phys&&!om?v('oAddr'):'—',delivery:!phys?'نسخة رقمية':om?radio('dest_choice'):'—',gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
+ const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${v('oSize')})`:'')).join('\n'),total:$('total').textContent+' ر.ع'+(phys&&!om?' بدون التوصيل':''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),country:phys?C2[0]:'—',governorate:phys&&om?v('oGov'):'—',wilayat:phys&&om?v('oWil'):'—',city:phys&&!om?v('oCity'):'—',address:phys&&!om?v('oAddr'):'—',delivery:!phys?'نسخة رقمية':om?(radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr')):'تتحدد بعد الطلب',gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
  const show=(msg,ok)=>{$('oSum').textContent=L.join('\n');$('oMsg').textContent=msg;$('oMsg').className=ok?'okmsg':'todo';$('orderForm').hidden=true;$('oDone').hidden=false;$('oDone').scrollIntoView({block:'start'})};
  if(!ready){show('مكان استلام الطلبات لسه ما تحدد، فالطلب ما ينرسل لأي مكان الحين.',false);return}
  $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
