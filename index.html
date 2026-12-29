@@ -149,8 +149,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.stepper button:
 input[type=file]{padding:8px}
 select:disabled{opacity:.6}
 
-.cartbtn{order:3;position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(236,204,184,.5);background:transparent;color:var(--peach);display:grid;place-items:center;cursor:pointer;margin-inline-start:6px}
-header nav{margin-inline-start:auto}
+.cartbtn{flex:none;position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(236,204,184,.5);background:transparent;color:var(--peach);display:grid;place-items:center;cursor:pointer;margin-inline-start:6px}
+.hrow{display:flex;align-items:center;gap:6px;margin-inline-start:auto;min-width:0}
+.hrow nav{margin:0}
+@media(max-width:600px){header .wrap{gap:6px 10px;padding-block:6px}.hrow{width:100%;margin:0}}
 #cartCount{position:absolute;top:-4px;inset-inline-end:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--peach);color:var(--teal);font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .pcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 24px -18px rgba(13,51,64,.35)}
@@ -183,6 +185,27 @@ header nav{margin-inline-start:auto}
 .toast{position:fixed;bottom:20px;inset-inline:0;margin:0 auto;width:max-content;background:var(--teal);color:var(--peach);padding:10px 20px;border-radius:24px;font-weight:700;z-index:30}
 .cartbtn:focus-visible,.dhd button:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
 
+.ck{position:fixed;inset:0;z-index:40;background:rgba(13,51,64,.5);display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
+.ckin{background:var(--bg);width:min(760px,100%);height:100%;overflow:auto;padding:0 0 30px}
+@media(min-width:800px){.ckin{height:auto;max-height:calc(100% - 40px);margin-top:20px;border-radius:22px}}
+.ckhd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--teal)}
+.ckhd h2{color:var(--peach);font-size:30px}
+.ckhd button{width:44px;height:44px;border:0;background:transparent;color:var(--peach);font-size:30px;cursor:pointer}
+.ckhd button:focus-visible{outline:3px solid var(--peach)}
+.steps{list-style:none;display:flex;gap:6px;margin:16px 18px 6px;padding:0;counter-reset:s}
+.steps li{flex:1;text-align:center;font-weight:700;font-size:14px;color:var(--soft);border-bottom:3px solid var(--line);padding-bottom:6px;counter-increment:s}
+.steps li::before{content:counter(s) ". "}
+.steps li.on{color:var(--teal);border-color:var(--teal)}.steps li.done{color:#476b40;border-color:var(--sage)}
+#orderForm{padding:0 18px;margin-top:10px}
+.stp{display:grid;gap:18px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.nav .btn{flex:1 1 180px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.review{white-space:pre-wrap;font:inherit;margin:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
+.ck .done{margin:16px 18px 0}
+#cartList{padding:0}
+.ck .gulf{margin-top:0}
+
 footer{padding:34px 0;text-align:center;color:var(--soft);font-size:15px}
 footer .brand{font-size:30px;display:block;margin-bottom:4px}
 
@@ -213,10 +236,10 @@ footer p{margin-top:6px}
 <body>
 <header><div class="wrap">
  <a class="brand" href="#top"><img src="img/logo.png" width="44" height="44" alt="شعار jana dz shop">مفكرة 2027</a>
- <button type="button" class="cartbtn" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg><span id="cartCount" hidden>0</span></button>
- <nav aria-label="أقسام الصفحة">
-  <a href="#products">المنتجات</a><a href="#packs">الباقات</a><a href="#inside">داخل المفكرة</a><a href="#order">الطلب</a>
- </nav>
+ <div class="hrow">
+  <button type="button" class="cartbtn" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg><span id="cartCount" hidden>0</span></button>
+  <nav aria-label="أقسام الصفحة"><a href="#products">المنتجات</a><a href="#packs">الباقات</a><a href="#inside">داخل المفكرة</a></nav>
+ </div>
 </div></header>
 
 <main id="top">
@@ -258,14 +281,21 @@ footer p{margin-top:6px}
  </div>
 </div></section>
 
-<section class="band paper" id="order"><div class="wrap">
- <h2>اطلبوا مفكرتكم</h2>
- <p class="sub">اختاروا المنتجات والكمية، واكتبوا بياناتكم وأرفقوا إيصال الدفع.</p>
- <p class="ship">التوصيل داخل عمان عبر شركة جيناكم</p>
- <div class="gulf"><p><b>من دول الخليج؟</b> الطلب من الإمارات والسعودية وقطر والبحرين والكويت يكون عن طريق دايركت انستجرام.</p><a class="btn pri" href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">راسلونا في انستجرام</a><small>0jd.zs</small></div>
- <form id="orderForm" class="oform" novalidate method="post" enctype="multipart/form-data"><input type="hidden" name="order_id" id="hOrder"><input type="hidden" name="items" id="hItems"><input type="hidden" name="total" id="hTotal"><input type="hidden" name="delivery" id="hDelivery"><input type="hidden" name="gift" id="hGift">
-  <fieldset class="items"><legend>السلة</legend><div id="qtyList"></div></fieldset>
-  <div class="ototal"><span>المجموع</span><b id="total">0</b><span>ر.ع</span><small id="feeNote"></small></div>
+
+</main>
+<div class="ck" id="ck" role="dialog" aria-modal="true" aria-labelledby="ckTitle" hidden>
+ <div class="ckin">
+  <div class="ckhd"><h2 id="ckTitle">طلبكم</h2><button type="button" id="ckClose" aria-label="إغلاق">×</button></div>
+  <ol class="steps" id="steps"><li data-s="1">السلة</li><li data-s="2">البيانات</li><li data-s="3">تأكيد الطلب</li></ol>
+  <form id="orderForm" class="oform" novalidate method="post" enctype="multipart/form-data"><input type="hidden" name="order_id" id="hOrder"><input type="hidden" name="items" id="hItems"><input type="hidden" name="total" id="hTotal"><input type="hidden" name="delivery" id="hDelivery"><input type="hidden" name="gift" id="hGift">
+   <section class="stp" data-step="1">
+    <div id="cartList"></div>
+    <div class="ototal"><span>المجموع</span><b id="cartTotal">0</b><span>ر.ع</span><small>بدون التوصيل</small></div>
+    <div class="gulf"><p><b>من دول الخليج؟</b> الطلب من الإمارات والسعودية وقطر والبحرين والكويت يكون عن طريق دايركت انستجرام.</p><a class="btn pri" href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">راسلونا في انستجرام</a></div>
+    <div class="nav"><button type="button" class="btn pri" id="go2">التالي: البيانات</button></div>
+   </section>
+   <section class="stp" data-step="2" hidden>
+    <p class="ship">التوصيل داخل عمان عبر شركة جيناكم</p>
   <fieldset class="info"><legend>بياناتكم</legend>
    <label>الاسم<input id="oName" name="name" autocomplete="name" required></label>
    <label><span id="phoneLbl">رقم الهاتف</span><input id="oPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="9" required></label>
@@ -288,25 +318,24 @@ footer p{margin-top:6px}
    <div class="wide todo" id="payInfo">مكان تفاصيل الدفع</div>
    <label class="wide">إرفاق الإيصال<small>صورة أو PDF</small><input id="oReceipt" name="receipt" type="file" accept="image/*,application/pdf" required></label>
   </fieldset>
-  <p class="err" id="oErr" role="alert"></p>
-  <button class="btn pri send" type="submit">أرسل الطلب</button>
- </form>
- <div class="done" id="oDone" hidden>
-  <b>هذا ملخص الطلب</b>
-  <pre id="oSum"></pre>
-  <p id="oMsg" class="todo"></p>
-  <button class="btn sec" type="button" id="oBack">رجوع للطلب</button>
+    <p class="err" id="oErr2" role="alert"></p>
+    <div class="nav"><button type="button" class="btn sec" data-back="1">رجوع للسلة</button><button type="button" class="btn pri" id="go3">التالي: تأكيد الطلب</button></div>
+   </section>
+   <section class="stp" data-step="3" hidden>
+    <pre id="oReview" class="review"></pre>
+    <div class="ototal"><span>المجموع</span><b id="total">0</b><span>ر.ع</span><small id="feeNote"></small></div>
+    <p class="err" id="oErr" role="alert"></p>
+    <div class="nav"><button type="button" class="btn sec" data-back="2">رجوع للبيانات</button><button class="btn pri send" type="submit">تأكيد وإرسال الطلب</button></div>
+   </section>
+  </form>
+  <div class="done" id="oDone" hidden>
+   <b>تم استلام طلبكم</b>
+   <pre id="oSum"></pre>
+   <p id="oMsg" class="todo"></p>
+   <button class="btn sec" type="button" id="oBack">رجوع للمتجر</button>
+  </div>
  </div>
-</div></section>
-</main>
-<div class="ovl" id="ovl" hidden></div>
-<aside class="drawer" id="drawer" role="dialog" aria-label="السلة" hidden>
- <div class="dhd"><h2>السلة</h2><button type="button" id="cartClose" aria-label="إغلاق السلة">×</button></div>
- <div id="cartList"></div>
- <div class="dft"><div class="ototal"><span>المجموع</span><b id="cartTotal">0</b><span>ر.ع</span><small>بدون التوصيل</small></div>
- <a class="btn pri" href="#order" id="toOrder">إكمال الطلب</a>
- <p class="gn">من دول الخليج؟ الطلب عن طريق <a href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">دايركت انستجرام</a>.</p></div>
-</aside>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <footer><span class="brand"><img src="img/logo.png" width="84" height="84" alt="شعار jana dz shop">مفكرة 2027</span><p>كل ما هو فنان وجميل</p><p>انستجرام: 0jd.zs</p><p><a class="adm" href="admin.html">دخول المسؤولين</a></p></footer>
@@ -386,13 +415,12 @@ const setCountry=()=>{const c=cty(),om=c[0]==='عُمان';document.querySelecto
  $('phoneLbl').textContent=`رقم الهاتف (${c[2]} أرقام، ${c[1]})`;$('giftLbl').textContent=`رقم المُهدى له (${c[2]} أرقام، ${c[1]})`;for(const i of['oPhone','oGiftPhone'])$(i).maxLength=c[2]};
 const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}})),...packs.map(k=>({id:k.id,n:k.n,b:+k.p,s:'مفكرة + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}}))];
 const qty={};shop.forEach(x=>qty[x.id]=0);
-const renderQty=()=>{const inC=shop.filter(x=>qty[x.id]>0);$('qtyList').innerHTML=inC.length?inC.map(x=>`<div class="qrow"><span>${x.n} × ${qty[x.id]}</span><b>${fmt3(x.p*qty[x.id])} ر.ع</b></div>`).join('')+'<button type="button" class="btn sec editcart" id="editCart">عدّل السلة</button>':'<p class="empty">السلة فاضية. <a href="#products">اختاروا من المنتجات</a></p>'};
 window.PRODUCT_IDS=shop.map(x=>x.id);
 window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);renderCards();renderPacks();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
 const fmt=n=>String(Math.round(n*1000)/1000);
 const FEE={'مكتب':1,'الموقع':2};
 const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
-const sync=()=>{renderQty();
+const sync=()=>{
  const digi=qty.digi>0,phys=shop.some(x=>x.id!=='digi'&&qty[x.id]>0),om=true,dc=radio('dest_choice'),fee=phys?(FEE[dc]||0):0;
  $('total').textContent=fmt(shop.reduce((t,x)=>t+x.p*qty[x.id],0)+fee);
  $('feeNote').textContent=!phys?'':fee?`شامل التوصيل ${fee} ر.ع`:'بدون التوصيل';
@@ -401,24 +429,26 @@ const sync=()=>{renderQty();
  document.querySelectorAll('[data-buy]').forEach(el=>{const id=el.dataset.buy,q=qty[id],m=maxOf(id),x=shop.find(y=>y.id===id);el.innerHTML=m===0?'<button class="btn off" type="button" disabled>نفد</button>':q>0?`<div class="stepper big"><button type="button" data-d="-1" data-id="${id}" aria-label="نقص ${x.n}">−</button><output>${q}</output><button type="button" data-d="1" data-id="${id}" aria-label="زيد ${x.n}"${q>=m?' disabled':''}>+</button></div>`:`<button class="btn pri add" type="button" data-add="${id}">أضف للسلة</button>`});
  const inCart=shop.filter(x=>qty[x.id]>0),cnt=inCart.reduce((t,x)=>t+qty[x.id],0),sub=inCart.reduce((t,x)=>t+x.p*qty[x.id],0);
  $('cartCount').textContent=cnt;$('cartCount').hidden=!cnt;$('cartBtn').setAttribute('aria-label','السلة، فيها '+cnt);
- $('cartList').innerHTML=inCart.length?inCart.map(x=>`<div class="ci"><div><b>${x.n}</b><small>${fmt3(x.p)} ر.ع للوحدة</small></div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output>${qty[x.id]}</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}"${qty[x.id]>=maxOf(x.id)?' disabled':''}>+</button></div></div>`).join(''):'<p class="empty">السلة فاضية.</p>';
- $('cartTotal').textContent=fmt3(sub);$('toOrder').hidden=!inCart.length;
+ $('cartList').innerHTML=inCart.length?inCart.map(x=>`<div class="ci"><div><b>${x.n}</b><small>${fmt3(x.p)} ر.ع للوحدة</small></div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output>${qty[x.id]}</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}"${qty[x.id]>=maxOf(x.id)?' disabled':''}>+</button></div></div>`).join(''):'<p class="empty">السلة فاضية. اختاروا من المنتجات.</p>';
+ $('cartTotal').textContent=fmt3(sub);$('go2').disabled=!inCart.length;
  try{localStorage.setItem('m27qty',JSON.stringify(qty))}catch(e){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)};
-const openCart=o=>{$('drawer').hidden=!o;$('ovl').hidden=!o;if(o)$('cartClose').focus();else $('cartBtn').focus()};
-$('cartBtn').onclick=()=>openCart(true);document.addEventListener('click',e=>{if(e.target.closest('#editCart'))openCart(true)});$('cartClose').onclick=()=>openCart(false);$('ovl').onclick=()=>openCart(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)openCart(false)});
-$('toOrder').onclick=()=>{$('drawer').hidden=true;$('ovl').hidden=true;$('oDone').hidden=true;$('orderForm').hidden=false};
+let ckStep=1;
+const go=n=>{ckStep=n;$('steps').hidden=false;document.querySelectorAll('.stp').forEach(x=>x.hidden=+x.dataset.step!==n);document.querySelectorAll('#steps li').forEach(x=>{const k=+x.dataset.s;x.className=k===n?'on':k<n?'done':''});$('orderForm').hidden=false;$('oDone').hidden=true;$('ck').querySelector('.ckin').scrollTop=0};
+const openCk=o=>{$('ck').hidden=!o;document.body.style.overflow=o?'hidden':'';if(o){go(1);$('ckClose').focus()}else $('cartBtn').focus()};
+$('cartBtn').onclick=()=>openCk(true);$('ckClose').onclick=()=>openCk(false);
+$('ck').addEventListener('click',e=>{if(e.target===$('ck'))openCk(false);const b=e.target.closest('[data-back]');if(b)go(+b.dataset.back)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ck').hidden)openCk(false)});
+$('go2').onclick=()=>{if(shop.some(x=>qty[x.id]>0))go(2)};
 try{const q=JSON.parse(localStorage.getItem('m27qty')||'{}');for(const k in q)if(k in qty)qty[k]=Math.max(0,Math.min(maxOf(k),q[k]|0))}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-id][data-d]');if(!b)return;const id=b.dataset.id;qty[id]=Math.max(0,Math.min(maxOf(id),qty[id]+(+b.dataset.d)));sync()});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-add]');if(!b)return;const id=b.dataset.add;if(qty[id]<maxOf(id)){qty[id]++;sync();toast('انضاف للسلة')}});
 
 document.addEventListener('change',e=>{if(e.target.name==='gift_choice'||e.target.name==='dest_choice')sync()});
 for(const i of['oPhone','oGiftPhone'])$(i).addEventListener('input',e=>{const t=e.target,c=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,cty()[2]);if(c!==t.value)t.value=c});
-$('orderForm').addEventListener('submit',e=>{e.preventDefault();
+const collect=()=>{
  const v=i=>$(i).value.trim();const chosen=shop.filter(x=>qty[x.id]>0);const err=[];
  const digi=qty.digi>0,phys=chosen.some(x=>x.id!=='digi'),gift=radio('gift_choice'),file=$('oReceipt').files[0];
- if(!chosen.length)err.push('اختاروا منتج واحد على الأقل');
  if(!v('oName'))err.push('اكتبوا الاسم');
  const C2=cty(),om=C2[0]==='عُمان',re=new RegExp('^\\d{'+C2[2]+'}$');
  if(!re.test(v('oPhone')))err.push('رقم الهاتف لازم يكون '+C2[2]+' أرقام');
@@ -431,7 +461,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();
  if(!gift)err.push('اختاروا إذا الطلب هدية أو لا');
  if(gift==='نعم'&&!re.test(v('oGiftPhone')))err.push('رقم المُهدى له لازم يكون '+C2[2]+' أرقام');
  if(!file)err.push('أرفقوا الإيصال');
- $('oErr').textContent=err.join('، ');if(err.length)return;
+ if(err.length)return {err};
  const fee=phys?FEE[radio('dest_choice')]:0;
  const L=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${v('oSize')})`:''));
  if(phys)L.push('التوصيل: '+fee+' ر.ع');
@@ -440,8 +470,14 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();
  L.push('هدية: '+gift);if(gift==='نعم')L.push('رقم المُهدى له: '+C2[1]+' '+v('oGiftPhone'));
  if(v('oNote'))L.push('ملاحظات العميل: '+v('oNote'));
  L.push('الإيصال: '+file.name);
+ return {chosen,digi,phys,gift,file,C2,om,fee,L,v}};
+$('go3').onclick=()=>{const r=collect();$('oErr2').textContent=r.err?r.err.join('، '):'';if(r.err)return;$('oReview').textContent=r.L.join('\n');$('oErr').textContent='';go(3)};
+$('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)return;
+ const r=collect();if(r.err){go(2);$('oErr2').textContent=r.err.join('، ');return}
+ const {chosen,digi,phys,gift,file,C2,om,fee,L,v}=r;
+ if(!chosen.length){go(1);return}
  const C=window.EMAILJS_CONFIG||{},ready=window.emailjs&&!/^YOUR_/.test(C.publicKey||'YOUR_')&&!/^YOUR_/.test(C.serviceId||'YOUR_')&&!/^YOUR_/.test(C.templateId||'YOUR_');
- const show=(msg,ok)=>{$('oSum').textContent=L.join('\n');$('oMsg').textContent=msg;$('oMsg').className=ok?'okmsg':'todo';$('orderForm').hidden=true;$('oDone').hidden=false;$('oDone').scrollIntoView({block:'start'})};
+ const show=(msg,ok)=>{$('oSum').textContent=L.join('\n');$('oMsg').textContent=msg;$('oMsg').className=ok?'okmsg':'todo';$('orderForm').hidden=true;$('steps').hidden=true;$('oDone').hidden=false;$('ck').querySelector('.ckin').scrollTop=0};
  if(!ready){L.unshift('رقم الطلب: يطلع بعد الإرسال','');show('مكان استلام الطلبات لسه ما تحدد، فالطلب ما ينرسل لأي مكان الحين.',false);return}
  const btn=e.submitter||document.querySelector('.send');btn.disabled=true;btn.textContent='جاري الإرسال…';
  (async()=>{
@@ -449,7 +485,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();
   if(window.__pend&&window.__pend.sig===sig)oid=window.__pend.oid;
   else{const lim=chosen.filter(x=>hasStock(x.id)).map(x=>[x.id,qty[x.id],x.n]);
    try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim)}
-   catch(x){if(x&&x.message==='stock'){$('oErr').textContent=x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`;btn.disabled=false;btn.textContent='أرسل الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
+   catch(x){if(x&&x.message==='stock'){window.reloadProducts&&window.reloadProducts().catch(()=>{});go(1);toast(x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`);btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
   L.unshift('رقم الطلب: '+oid,'');
   const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${v('oSize')})`:'')).join('\n'),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
@@ -457,10 +493,10 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
    window.__pend=null;show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
   catch(x){window.__pend={sig,oid};L.splice(0,2);$('oErr').textContent='ما قدرنا نرسل الطلب، جربوا مرة ثانية.'}
-  finally{btn.disabled=false;btn.textContent='أرسل الطلب'}
+  finally{btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب'}
  })();
 });
-$('oBack').onclick=()=>{$('oDone').hidden=true;$('orderForm').hidden=false};
+$('oBack').onclick=()=>{$('steps').hidden=false;openCk(false)};
 fillWil();setCountry();sync();
 
 // RTL: "next" moves toward the end (left)
