@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f2e8;--paper:#fbf8f1;--ink:#3f3548;--soft:#6e6478;--purple:#5a4a8f;--lav:#e4dcf1;--lav2:#b8a9d9;--pink:#c98b95;--pink2:#f1dfe0;--sage:#8fae86;--sage2:#dfe9da;--sand:#efe5d3;--line:#e3d9c8}
+:root{/* هوية المتجر: غيّروا الألوان هنا */--teal:#0d3340;--peach:#ecccb8;--peach2:#f7e7dc;--bg:#f8f2ea;--paper:#fffaf4;--ink:#24343b;--soft:#5d6b70;--purple:#0d3340;--lav:#f3e2d6;--lav2:#e2bfa9;--pink:#c98b95;--pink2:#f1dfe0;--sage:#8fae86;--sage2:#dfe9da;--sand:#efe5d3;--line:#e8dccd}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:17px/1.7 "Tajawal",system-ui,sans-serif;overflow-x:clip;
- background-image:radial-gradient(#d9cfbe 1px,transparent 1.2px);background-size:22px 22px}
+ background-image:radial-gradient(#e2d6c6 1px,transparent 1.2px);background-size:22px 22px}
 a{color:inherit}
 img{display:block;max-width:100%;height:auto}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
@@ -112,23 +112,52 @@ legend{font-weight:700;color:var(--purple);padding:0 8px}
 .info .wide{grid-column:1/-1}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
 input:focus-visible,select:focus-visible,textarea:focus-visible,.stepper button:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
+.info .todo{text-align:center}
+.okmsg{background:var(--sage2);color:#476b40;border-radius:14px;padding:12px 14px;font-weight:700}
 .err{color:#a4485a;font-weight:700;min-height:1.2em}
 .send{justify-self:start;min-width:200px}
 .done{margin-top:26px;background:var(--paper);border:2px solid var(--sage);border-radius:22px;padding:24px;display:grid;gap:12px;max-width:860px}
 .done b{font-size:20px;color:var(--purple)}
 .done pre{white-space:pre-wrap;font:inherit;margin:0;background:var(--bg);border-radius:14px;padding:14px}
 .todo{border:2px dashed var(--pink);border-radius:14px;padding:12px 14px;color:var(--pink);font-weight:700}
+.ship{margin-top:12px;display:inline-block;background:var(--sage2);color:#476b40;font-weight:700;border-radius:16px;padding:6px 16px}
+.info label small{color:var(--soft);font-size:14px;font-weight:400;margin-top:-4px}
+.radios{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.radios>span{font-weight:500;min-width:7em}
+.radios label{display:flex!important;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:24px;background:var(--paper);cursor:pointer}
+.radios input{width:20px;height:20px;min-height:0;accent-color:var(--purple)}
+.radios label:has(input:checked){border-color:var(--purple);background:var(--lav)}
+input[type=file]{padding:8px}
+select:disabled{opacity:.6}
 
 footer{padding:34px 0;text-align:center;color:var(--soft);font-size:15px}
 footer .brand{font-size:30px;display:block;margin-bottom:4px}
 
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero figure{order:-1}.hero{padding-top:20px}.lead{font-size:19px}}
 @media(max-width:600px){nav a{padding:8px 9px;font-size:14px}.wrap{padding:0 16px}section.band{padding:48px 0}}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:44px;height:44px;border-radius:50%}
+header{background:rgba(13,51,64,.96)!important;border-bottom:0!important}
+header .brand{color:var(--peach)}
+header nav a{color:#d9e3e5}
+header nav a:hover,header nav a:focus-visible{background:rgba(236,204,184,.16)!important;color:var(--peach)!important}
+.hero{background:var(--teal);color:#f3ebe3;background-image:radial-gradient(rgba(236,204,184,.14) 1px,transparent 1.2px);background-size:22px 22px}
+.hero h1{color:var(--peach)}
+.hero .tri{color:#c9d5d8}
+.hero .chip{background:transparent;border-color:var(--peach);color:var(--peach)}
+.hero .btn.pri{background:var(--peach);color:var(--teal);border-color:var(--peach)}
+.hero .btn.sec{color:var(--peach);border-color:var(--peach)}
+.hero .quote{color:var(--peach)}
+.hero figure{box-shadow:0 22px 50px -18px rgba(0,0,0,.55)}
+footer{background:var(--teal);color:#c9d5d8}
+footer .brand{display:flex;color:var(--peach);justify-content:center;flex-direction:column;gap:8px}
+footer .brand img{width:84px;height:84px}
+footer p{margin-top:6px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <a class="brand" href="#top">مفكرة 2027</a>
+ <a class="brand" href="#top"><img src="img/logo.png" width="44" height="44" alt="شعار jana dz shop">مفكرة 2027</a>
  <nav aria-label="أقسام الصفحة">
   <a href="#products">المنتجات</a><a href="#packs">الباقات</a><a href="#inside">داخل المفكرة</a><a href="#order">الطلب</a>
  </nav>
@@ -175,18 +204,33 @@ footer .brand{font-size:30px;display:block;margin-bottom:4px}
 
 <section class="band paper" id="order"><div class="wrap">
  <h2>اطلبوا مفكرتكم</h2>
- <p class="sub">اختاروا المنتجات والكمية، واكتبوا بياناتكم، ونتواصل معكم لتأكيد الطلب.</p>
- <form id="orderForm" class="oform" novalidate>
+ <p class="sub">اختاروا المنتجات والكمية، واكتبوا بياناتكم وأرفقوا إيصال الدفع.</p>
+ <p class="ship">التوصيل عبر شركة جيناكم</p>
+ <form id="orderForm" class="oform" novalidate method="post" enctype="multipart/form-data"><input type="hidden" name="order_id" id="hOrder"><input type="hidden" name="items" id="hItems"><input type="hidden" name="total" id="hTotal"><input type="hidden" name="delivery" id="hDelivery"><input type="hidden" name="gift" id="hGift">
   <fieldset class="items"><legend>المنتجات</legend><div id="qtyList"></div></fieldset>
   <div class="ototal"><span>المجموع</span><b id="total">0</b><span>ر.ع</span></div>
   <fieldset class="info"><legend>بياناتكم</legend>
+   <label>الدولة<select id="oCountry" name="country"></select></label>
    <label>الاسم<input id="oName" name="name" autocomplete="name" required></label>
-   <label>رقم الهاتف<input id="oPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثال: 9XXXXXXX" required></label>
+   <label><span id="phoneLbl">رقم الهاتف</span><input id="oPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="9" required></label>
+   <label class="wide">البريد الإلكتروني<small>يوصل عليه تأكيد الطلب والفاتورة</small><input id="oEmail" name="email" type="email" autocomplete="email" required></label>
    <label id="digiSizeWrap" hidden>مقاس النسخة الرقمية<select id="oSize" name="size"><option value="">اختاروا المقاس</option><option>آيباد</option><option>تابلت سامسونج</option></select></label>
-   <label id="emailWrap" hidden>البريد الإلكتروني (لإرسال النسخة الرقمية)<input id="oEmail" name="email" type="email" autocomplete="email"></label>
-   <label id="wilWrap">الولاية<input id="oWil" name="wilayat" placeholder="مثال: السيب"></label>
-   <label id="addrWrap" class="wide">العنوان أو أقرب مكان معروف<input id="oAddr" name="address" autocomplete="street-address"></label>
-   <label class="wide">ملاحظات<textarea id="oNote" name="note" rows="3"></textarea></label>
+  </fieldset>
+  <fieldset class="info" id="shipBox"><legend>التوصيل</legend>
+   <label class="om">المحافظة<select id="oGov" name="governorate"><option value="">اختاروا المحافظة</option></select></label>
+   <label class="om">الولاية<select id="oWil" name="wilayat" disabled><option value="">اختاروا المحافظة أول</option></select></label>
+   <div class="wide radios om" role="radiogroup" aria-label="التوصيل إلى"><span>التوصيل إلى</span><label><input type="radio" name="dest_choice" id="dOffice" value="مكتب"> مكتب</label><label><input type="radio" name="dest_choice" id="dBranch" value="فرع"> فرع</label></div>
+   <label class="gc" hidden>المدينة<input id="oCity" name="city" autocomplete="address-level2"></label>
+   <label class="gc wide" hidden>العنوان<input id="oAddr" name="address" autocomplete="street-address"></label>
+  </fieldset>
+  <fieldset class="info"><legend>الهدية والملاحظات</legend>
+   <div class="wide radios" role="radiogroup" aria-label="هل الطلب هدية؟"><span>هل الطلب هدية؟</span><label><input type="radio" name="gift_choice" id="gYes" value="نعم"> نعم</label><label><input type="radio" name="gift_choice" id="gNo" value="لا"> لا</label></div>
+   <label id="giftWrap" hidden><span id="giftLbl">رقم المُهدى له</span><input id="oGiftPhone" name="gift_phone" type="tel" inputmode="numeric" maxlength="9"></label>
+   <label class="wide">ملاحظات العميل<textarea id="oNote" name="notes" rows="3"></textarea></label>
+  </fieldset>
+  <fieldset class="info"><legend>الدفع</legend>
+   <div class="wide todo">مكان تفاصيل الدفع</div>
+   <label class="wide">إرفاق الإيصال<small>صورة أو PDF</small><input id="oReceipt" name="receipt" type="file" accept="image/*,application/pdf" required></label>
   </fieldset>
   <p class="err" id="oErr" role="alert"></p>
   <button class="btn pri send" type="submit">أرسل الطلب</button>
@@ -194,14 +238,24 @@ footer .brand{font-size:30px;display:block;margin-bottom:4px}
  <div class="done" id="oDone" hidden>
   <b>هذا ملخص الطلب</b>
   <pre id="oSum"></pre>
-  <p class="todo">مكان استلام الطلبات لسه ما تحدد، فالطلب ما ينرسل لأي مكان الحين.</p>
+  <p id="oMsg" class="todo"></p>
   <button class="btn sec" type="button" id="oBack">رجوع للطلب</button>
  </div>
 </div></section>
 </main>
 
-<footer><span class="brand">مفكرة 2027</span>خطة · تركيز · نمو</footer>
+<footer><span class="brand"><img src="img/logo.png" width="84" height="84" alt="شعار jana dz shop">مفكرة 2027</span><p>كل ما هو فنان وجميل</p><p>انستجرام: 0jd.zs</p></footer>
 
+<script>
+/* إعدادات EmailJS: انسخوا القيم من حسابكم في EmailJS وحطوها هنا */
+window.EMAILJS_CONFIG={
+ publicKey:'YOUR_PUBLIC_KEY',
+ serviceId:'YOUR_SERVICE_ID',
+ templateId:'YOUR_TEMPLATE_ID',
+ attachReceipt:false /* خلوها true بس إذا خطتكم في EmailJS تسمح بالمرفقات */
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
 <script>
 {
 const products=[
@@ -234,35 +288,80 @@ const strip=document.getElementById('strip');
 strip.innerHTML=pics.map(([f,c])=>`<figure><img src="img/${f}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
 const step=d=>{const w=strip.querySelector('figure').offsetWidth+18;strip.scrollBy({left:d*w,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const $=i=>document.getElementById(i);
+const OM={'مسقط':['مسقط','مطرح','بوشر','السيب','العامرات','قريات'],
+ 'ظفار':['صلالة','طاقة','مرباط','رخيوت','ثمريت','ضلكوت','المزيونة','مقشن','شليم وجزر الحلانيات','سدح'],
+ 'مسندم':['خصب','دبا','بخا','مدحاء'],
+ 'البريمي':['البريمي','محضة','السنينة'],
+ 'الداخلية':['نزوى','بهلا','منح','الحمراء','أدم','إزكي','سمائل','بدبد','الجبل الأخضر'],
+ 'شمال الباطنة':['صحار','شناص','لوى','صحم','الخابورة','السويق'],
+ 'جنوب الباطنة':['الرستاق','العوابي','نخل','وادي المعاول','بركاء','المصنعة'],
+ 'جنوب الشرقية':['صور','الكامل والوافي','جعلان بني بو حسن','جعلان بني بو علي','مصيرة'],
+ 'شمال الشرقية':['إبراء','المضيبي','بدية','القابل','وادي بني خالد','دماء والطائيين','سناو'],
+ 'الظاهرة':['عبري','ينقل','ضنك'],
+ 'الوسطى':['هيماء','محوت','الدقم','الجازر']};
+$('oGov').insertAdjacentHTML('beforeend',Object.keys(OM).map(g=>`<option>${g}</option>`).join(''));
+const fillWil=()=>{const g=$('oGov').value,w=$('oWil'),keep=w.value;w.innerHTML=`<option value="">${g?'اختاروا الولاية':'اختاروا المحافظة أول'}</option>`+(OM[g]||[]).map(x=>`<option>${x}</option>`).join('');w.disabled=!g;if((OM[g]||[]).includes(keep))w.value=keep};
+$('oGov').addEventListener('change',fillWil);
+const GCC=[['عُمان','+968',8],['الإمارات','+971',9],['السعودية','+966',9],['قطر','+974',8],['البحرين','+973',8],['الكويت','+965',8]];
+$('oCountry').innerHTML=GCC.map(c=>`<option>${c[0]}</option>`).join('');
+const cty=()=>GCC.find(c=>c[0]===$('oCountry').value)||GCC[0];
+const setCountry=()=>{const c=cty(),om=c[0]==='عُمان';document.querySelectorAll('#shipBox .om').forEach(x=>x.hidden=!om);document.querySelectorAll('#shipBox .gc').forEach(x=>x.hidden=om);
+ $('phoneLbl').textContent=`رقم الهاتف (${c[2]} أرقام، ${c[1]})`;$('giftLbl').textContent=`رقم المُهدى له (${c[2]} أرقام، ${c[1]})`;for(const i of['oPhone','oGiftPhone'])$(i).maxLength=c[2]};
+$('oCountry').addEventListener('change',setCountry);
 const shop=[...products.map(p=>({id:p.id,n:p.name,p:+p.price})),...packs.map(k=>({id:k.id,n:k.n,p:+k.p,s:'مفكرة + تقويم حائط + ملصقات'}))];
 const qty={};shop.forEach(x=>qty[x.id]=0);
 $('qtyList').innerHTML=shop.map(x=>`<div class="qrow"><div class="qn">${x.n}<small>${x.p} ر.ع${x.s?' · '+x.s:''}</small></div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output id="q-${x.id}">0</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}">+</button></div></div>`).join('');
 const fmt=n=>String(Math.round(n*1000)/1000);
+const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
 const sync=()=>{shop.forEach(x=>$('q-'+x.id).textContent=qty[x.id]);$('total').textContent=fmt(shop.reduce((t,x)=>t+x.p*qty[x.id],0));
  const digi=qty.digi>0,phys=shop.some(x=>x.id!=='digi'&&qty[x.id]>0);
- $('digiSizeWrap').hidden=!digi;$('emailWrap').hidden=!digi;$('wilWrap').hidden=digi&&!phys;$('addrWrap').hidden=digi&&!phys;
+ $('digiSizeWrap').hidden=!digi;$('shipBox').hidden=digi&&!phys;$('giftWrap').hidden=radio('gift_choice')!=='نعم';
  try{localStorage.setItem('m27qty',JSON.stringify(qty))}catch(e){}};
 try{const q=JSON.parse(localStorage.getItem('m27qty')||'{}');for(const k in q)if(k in qty)qty[k]=Math.max(0,Math.min(20,q[k]|0))}catch(e){}
 $('qtyList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;qty[id]=Math.max(0,Math.min(20,qty[id]+(+b.dataset.d)));sync()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-pick]');if(!a)return;const id=a.dataset.pick;if(qty[id]===0)qty[id]=1;sync();$('oDone').hidden=true;$('orderForm').hidden=false});
+document.addEventListener('change',e=>{if(e.target.name==='gift_choice')sync()});
+for(const i of['oPhone','oGiftPhone'])$(i).addEventListener('input',e=>{const t=e.target,c=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,cty()[2]);if(c!==t.value)t.value=c});
 $('orderForm').addEventListener('submit',e=>{e.preventDefault();
  const v=i=>$(i).value.trim();const chosen=shop.filter(x=>qty[x.id]>0);const err=[];
- const digi=qty.digi>0,phys=chosen.some(x=>x.id!=='digi');
+ const digi=qty.digi>0,phys=chosen.some(x=>x.id!=='digi'),gift=radio('gift_choice'),file=$('oReceipt').files[0];
  if(!chosen.length)err.push('اختاروا منتج واحد على الأقل');
  if(!v('oName'))err.push('اكتبوا الاسم');
- if(v('oPhone').replace(/\D/g,'').length<8)err.push('اكتبوا رقم هاتف صحيح');
+ const C2=cty(),om=C2[0]==='عُمان',re=new RegExp('^\\d{'+C2[2]+'}$');
+ if(!re.test(v('oPhone')))err.push('رقم الهاتف لازم يكون '+C2[2]+' أرقام');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('oEmail')))err.push('اكتبوا بريد إلكتروني صحيح');
  if(digi&&!v('oSize'))err.push('اختاروا مقاس النسخة الرقمية');
- if(digi&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('oEmail')))err.push('اكتبوا البريد الإلكتروني للنسخة الرقمية');
- if(phys&&!v('oWil'))err.push('اكتبوا الولاية');
+ if(phys&&om&&!v('oGov'))err.push('اختاروا المحافظة');
+ if(phys&&om&&!v('oWil'))err.push('اختاروا الولاية');
+ if(phys&&om&&!radio('dest_choice'))err.push('اختاروا التوصيل لمكتب أو فرع');
+ if(phys&&!om&&!v('oCity'))err.push('اكتبوا المدينة');
+ if(phys&&!om&&!v('oAddr'))err.push('اكتبوا العنوان');
+ if(!gift)err.push('اختاروا إذا الطلب هدية أو لا');
+ if(gift==='نعم'&&!re.test(v('oGiftPhone')))err.push('رقم المُهدى له لازم يكون '+C2[2]+' أرقام');
+ if(!file)err.push('أرفقوا الإيصال');
  $('oErr').textContent=err.join('، ');if(err.length)return;
- const lines=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${v('oSize')})`:''));
- lines.push('المجموع: '+$('total').textContent+' ر.ع','','الاسم: '+v('oName'),'الهاتف: '+v('oPhone'));
- if(digi)lines.push('البريد: '+v('oEmail'));
- if(phys)lines.push('الولاية: '+v('oWil'),'العنوان: '+(v('oAddr')||'—'));
- if(v('oNote'))lines.push('ملاحظات: '+v('oNote'));
- $('oSum').textContent=lines.join('\n');$('orderForm').hidden=true;$('oDone').hidden=false;$('oDone').scrollIntoView({block:'start'})});
+ const L=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${v('oSize')})`:''));
+ L.push('المجموع: '+$('total').textContent+' ر.ع','','الاسم: '+v('oName'),'الهاتف: '+C2[1]+' '+v('oPhone'),'البريد: '+v('oEmail'));
+ if(phys&&om)L.push('الدولة: عُمان','المحافظة: '+v('oGov'),'الولاية: '+v('oWil'),'التوصيل إلى: '+radio('dest_choice')+' (جيناكم)');
+ if(phys&&!om)L.push('الدولة: '+C2[0],'المدينة: '+v('oCity'),'العنوان: '+v('oAddr'));
+ L.push('هدية: '+gift);if(gift==='نعم')L.push('رقم المُهدى له: '+C2[1]+' '+v('oGiftPhone'));
+ if(v('oNote'))L.push('ملاحظات العميل: '+v('oNote'));
+ L.push('الإيصال: '+file.name);
+ const d=new Date(),pad=n=>String(n).padStart(2,'0'),oid='M27-'+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+ L.unshift('رقم الطلب: '+oid,'');
+ const C=window.EMAILJS_CONFIG||{},ready=window.emailjs&&!/^YOUR_/.test(C.publicKey||'YOUR_')&&!/^YOUR_/.test(C.serviceId||'YOUR_')&&!/^YOUR_/.test(C.templateId||'YOUR_');
+ const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${v('oSize')})`:'')).join('\n'),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),country:phys?C2[0]:'—',governorate:phys&&om?v('oGov'):'—',wilayat:phys&&om?v('oWil'):'—',city:phys&&!om?v('oCity'):'—',address:phys&&!om?v('oAddr'):'—',delivery:!phys?'نسخة رقمية':om?radio('dest_choice'):'—',gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
+ const show=(msg,ok)=>{$('oSum').textContent=L.join('\n');$('oMsg').textContent=msg;$('oMsg').className=ok?'okmsg':'todo';$('orderForm').hidden=true;$('oDone').hidden=false;$('oDone').scrollIntoView({block:'start'})};
+ if(!ready){show('مكان استلام الطلبات لسه ما تحدد، فالطلب ما ينرسل لأي مكان الحين.',false);return}
+ $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
+ const btn=e.submitter||document.querySelector('.send');btn.disabled=true;btn.textContent='جاري الإرسال…';
+ const go=C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey});
+ go.then(()=>{show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();for(const k in qty)qty[k]=0;fillWil();setCountry();sync()})
+  .catch(()=>{$('oErr').textContent='ما قدرنا نرسل الطلب، جربوا مرة ثانية.'})
+  .finally(()=>{btn.disabled=false;btn.textContent='أرسل الطلب'});
+});
 $('oBack').onclick=()=>{$('oDone').hidden=true;$('orderForm').hidden=false};
-sync();
+fillWil();setCountry();sync();
 
 // RTL: "next" moves toward the end (left)
 document.getElementById('gnext').onclick=()=>step(-1);
