@@ -1,17 +1,19 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email == "janakhalifash@gmail.com";
+    }
     // تفاصيل الدفع: الكل يقرأ، والمسؤولة بس تعدل
     match /settings/payment {
       allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == "janakhalifash@gmail.com";
+      allow write: if isAdmin();
     }
     // المنتجات (متوفر، نفذ، كمية محدودة، خصم): الكل يقرأ، والمسؤولة بس تعدل
     match /settings/products {
       allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == "janakhalifash@gmail.com";
+      allow write: if isAdmin();
     }
     // عداد أرقام الطلبات (jd000، jd001 ...): يزيد واحد بس كل مرة
     match /counters/orders {
@@ -21,6 +23,22 @@ service cloud.firestore {
       allow update: if request.resource.data.keys().hasOnly(['next'])
                     && request.resource.data.next == resource.data.next + 1;
       allow delete: if false;
+    }
+    // الكمية الباقية: المسؤولة تعدلها، والطلب ينقصها بس
+    // (مع رقم طلب جديد بنفس الوقت، ومن 1 لين 20، وما تنزل تحت الصفر)
+    match /stock/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow update: if request.resource.data.keys().hasOnly(['left'])
+                    && request.resource.data.left is int
+                    && request.resource.data.left >= 0
+                    && request.resource.data.left < resource.data.left
+                    && resource.data.left - request.resource.data.left <= 20
+                    && ((exists(/databases/$(database)/documents/counters/orders)
+                         && getAfter(/databases/$(database)/documents/counters/orders).data.next
+                            == get(/databases/$(database)/documents/counters/orders).data.next + 1)
+                        || (!exists(/databases/$(database)/documents/counters/orders)
+                         && getAfter(/databases/$(database)/documents/counters/orders).data.next == 1));
     }
     match /{document=**} {
       allow read, write: if false;

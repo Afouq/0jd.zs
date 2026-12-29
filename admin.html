@@ -58,7 +58,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
 
  <form class="box" id="prodBox" hidden>
   <h2>المنتجات</h2>
-  <p class="note">لكل منتج: متوفر، نفذ، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة. الكمية ما تنقص بروحها مع الطلبات، عدليها أنتِ.</p>
+  <p class="note">لكل منتج: متوفر، نفذ، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة. الكمية المحدودة تنقص بروحها مع كل طلب ينرسل، ولما توصل صفر يطلع المنتج «نفذ». تقدرين تعدلين الباقي هنا متى ما تبين.</p>
   <div id="prodRows"></div>
   <button type="submit">حفظ المنتجات</button>
   <p class="msg" id="prMsg"></p>
@@ -72,7 +72,7 @@ let ok = isConfigured(), sdk = [];
 if (ok) { try { sdk = await Promise.all(["app","auth","firestore"].map(n => import(SDK + "/firebase-" + n + ".js"))); } catch { ok = false; $("cfgMsg").textContent = "ما قدرت أوصل لـ Firebase من هنا. افتحي الصفحة من رابط الموقع."; } }
 if (!ok) { $("cfgMsg").hidden = false; }
 else {
-  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }, { getFirestore, doc, getDoc, setDoc, serverTimestamp }] = sdk;
+  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch }] = sdk;
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), ref = doc(db, "settings", "payment");
   onAuthStateChanged(auth, async user => {
     const admin = user && user.email === ADMIN_EMAIL;
@@ -99,17 +99,17 @@ else {
   onAuthStateChanged(auth, async user => {
     const admin = user && user.email === ADMIN_EMAIL; $("prodBox").hidden = !admin; if (!admin) return;
     const s = await getDoc(pref); const it = s.exists() ? (s.data().items || {}) : {};
-    PR.forEach(([id]) => { const x = it[id] || {}; $("s-" + id).value = x.status || "available"; $("l-" + id).value = x.left ?? ""; $("d-" + id).value = x.discount || ""; });
+    for (const [id] of PR) { const x = it[id] || {}; $("s-" + id).value = x.status || "available"; $("d-" + id).value = x.discount || ""; const st = await getDoc(doc(db, "stock", id)); $("l-" + id).value = st.exists() ? st.data().left : ""; }
     showLeft();
   });
   $("prodBox").addEventListener("submit", async e => {
-    e.preventDefault(); const items = {};
+    e.preventDefault(); const items = {}, stock = {};
     for (const [id, n] of PR) {
       const st = $("s-" + id).value, left = Math.floor(+$("l-" + id).value || 0), dis = Math.floor(+$("d-" + id).value || 0);
       if (dis < 0 || dis > 90) { $("prMsg").textContent = "الخصم لـ " + n + " لازم يكون من 0 لين 90."; $("prMsg").className = "msg bad"; return; }
-      items[id] = { status: st, left: st === "limited" ? Math.max(0, left) : 0, discount: dis };
+      items[id] = { status: st, discount: dis }; if (st === "limited") stock[id] = Math.max(0, Math.min(999, left));
     }
-    try { await setDoc(pref, { items, updatedAt: serverTimestamp() }); $("prMsg").textContent = "انحفظت المنتجات."; $("prMsg").className = "msg ok"; }
+    try { const b = writeBatch(db); b.set(pref, { items, updatedAt: serverTimestamp() }); for (const id in stock) b.set(doc(db, "stock", id), { left: stock[id] }); await b.commit(); $("prMsg").textContent = "انحفظت المنتجات."; $("prMsg").className = "msg ok"; }
     catch { $("prMsg").textContent = "ما انحفظت. تأكدي من قواعد Firestore."; $("prMsg").className = "msg bad"; }
   });
 }

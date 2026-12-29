@@ -386,14 +386,18 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();
  if(!ready){L.unshift('رقم الطلب: يطلع بعد الإرسال','');show('مكان استلام الطلبات لسه ما تحدد، فالطلب ما ينرسل لأي مكان الحين.',false);return}
  const btn=e.submitter||document.querySelector('.send');btn.disabled=true;btn.textContent='جاري الإرسال…';
  (async()=>{
-  let oid='';try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId()}catch(x){}
+  const sig=JSON.stringify(chosen.map(x=>[x.id,qty[x.id]]));let oid='';
+  if(window.__pend&&window.__pend.sig===sig)oid=window.__pend.oid;
+  else{const lim=chosen.filter(x=>stOf(x.id).status==='limited').map(x=>[x.id,qty[x.id],x.n]);
+   try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim)}
+   catch(x){if(x&&x.message==='stock'){$('oErr').textContent=x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفذ.`;btn.disabled=false;btn.textContent='أرسل الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
   L.unshift('رقم الطلب: '+oid,'');
   const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${v('oSize')})`:'')).join('\n'),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
-   show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
-  catch(x){L.splice(0,2);$('oErr').textContent='ما قدرنا نرسل الطلب، جربوا مرة ثانية.'}
+   window.__pend=null;show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
+  catch(x){window.__pend={sig,oid};L.splice(0,2);$('oErr').textContent='ما قدرنا نرسل الطلب، جربوا مرة ثانية.'}
   finally{btn.disabled=false;btn.textContent='أرسل الطلب'}
  })();
 });
@@ -412,8 +416,15 @@ strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){step(-1);e.preventD
 window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js');if(!m.isConfigured())return;
  const [{initializeApp},{getFirestore,doc,getDoc,runTransaction}]=await Promise.all([import(m.SDK+'/firebase-app.js'),import(m.SDK+'/firebase-firestore.js')]);
  const db=getFirestore(initializeApp(m.firebaseConfig));
- window.nextOrderId=async()=>{const ref=doc(db,'counters','orders');const n=await runTransaction(db,async t=>{const s=await t.get(ref);const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});return cur});return 'jd'+String(n).padStart(3,'0')};
- getDoc(doc(db,'settings','products')).then(p=>{if(p.exists()&&window.applyProducts)window.applyProducts(p.data().items||{})}).catch(()=>{});
+ window.nextOrderId=async(lim=[])=>{const ref=doc(db,'counters','orders');
+  const n=await runTransaction(db,async t=>{const s=await t.get(ref);const ups=[];
+   for(const [id,q,name] of lim){const r=doc(db,'stock',id);const d=await t.get(r);const left=d.exists()?d.data().left:0;if(left<q){const e=new Error('stock');e.item=name;e.left=left;throw e}ups.push([r,left-q])}
+   const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});for(const [r,v] of ups)t.update(r,{left:v});return cur});
+  return 'jd'+String(n).padStart(3,'0')};
+ window.reloadProducts=async()=>{const p=await getDoc(doc(db,'settings','products'));const it=p.exists()?(p.data().items||{}):{};
+  await Promise.all(Object.keys(it).filter(k=>it[k]&&it[k].status==='limited').map(async k=>{const s=await getDoc(doc(db,'stock',k));it[k]={...it[k],left:s.exists()?s.data().left:0}}));
+  if(window.applyProducts)window.applyProducts(it)};
+ window.reloadProducts().catch(()=>{});
  const s=await getDoc(doc(db,'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);
  const box=document.getElementById('payInfo');if(L.length||d.note){box.textContent='';box.className='wide payinfo';const h=document.createElement('b');h.textContent='حولوا المبلغ على:';box.append(h);
  for(const [k,v] of L){const r=document.createElement('div');const kk=document.createElement('span');kk.textContent=k+': ';const vv=document.createElement('strong');vv.textContent=v;r.append(kk,vv);box.append(r)}
