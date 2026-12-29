@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>صفحة المسؤولين · مفكرة 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0d3340;--peach:#ecccb8;--bg:#f8f2ea;--paper:#fffaf4;--ink:#24343b;--soft:#5d6b70;--line:#e8dccd}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Tajawal",system-ui,sans-serif}
+header{background:var(--teal);color:var(--peach);padding:14px 20px;display:flex;align-items:center;gap:12px}
+header img{width:44px;height:44px;border-radius:50%}
+h1{font-family:"Aref Ruqaa",serif;font-size:28px;margin:0}
+main{max-width:620px;margin:28px auto;padding:0 16px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:14px}
+h2{margin:0;color:var(--teal);font-size:22px}
+label{display:grid;gap:6px;font-weight:500}
+input,textarea{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;background:#fff;width:100%}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #c98b95;outline-offset:1px}
+button{font:inherit;font-weight:700;min-height:46px;border-radius:24px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;padding:0 22px;cursor:pointer}
+button.sec{background:transparent;color:var(--teal)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
+.note{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<header><img src="img/logo.png" alt="شعار jana dz shop"><h1>صفحة المسؤولين</h1></header>
+<main>
+ <p class="msg bad" id="cfgMsg" hidden>إعدادات Firebase لسه ما انضافت في firebase-config.js.</p>
+
+ <form class="box" id="loginBox" hidden>
+  <h2>تسجيل الدخول</h2>
+  <label>البريد الإلكتروني<input id="lEmail" type="email" autocomplete="username" required></label>
+  <label>كلمة المرور<input id="lPass" type="password" autocomplete="current-password" required></label>
+  <button type="submit">دخول</button>
+  <p class="msg" id="lMsg"></p>
+ </form>
+
+ <form class="box" id="payBox" hidden>
+  <h2>تفاصيل الدفع</h2>
+  <p class="note">اللي تكتبينه هنا يطلع للعملاء في نموذج الطلب. الخانة الفاضية ما تطلع.</p>
+  <label>اسم البنك<input id="pBank"></label>
+  <label>اسم صاحب الحساب<input id="pHolder"></label>
+  <label>رقم الحساب<input id="pAccount" inputmode="numeric"></label>
+  <label>رقم التحويل<input id="pTransfer" inputmode="numeric"></label>
+  <label>ملاحظة للعملاء<textarea id="pNote" rows="3"></textarea></label>
+  <div class="row"><button type="submit">حفظ</button><button type="button" class="sec" id="out">خروج</button></div>
+  <p class="msg" id="pMsg"></p>
+ </form>
+</main>
+<script type="module">
+import { firebaseConfig, ADMIN_EMAIL, isConfigured, SDK } from "./firebase-config.js";
+const $ = i => document.getElementById(i);
+const F = ["bank","holder","account","transfer","note"], ids = {bank:"pBank",holder:"pHolder",account:"pAccount",transfer:"pTransfer",note:"pNote"};
+if (!isConfigured()) { $("cfgMsg").hidden = false; }
+else {
+  const { initializeApp } = await import(SDK + "/firebase-app.js");
+  const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(SDK + "/firebase-auth.js");
+  const { getFirestore, doc, getDoc, setDoc, serverTimestamp } = await import(SDK + "/firebase-firestore.js");
+  const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), ref = doc(db, "settings", "payment");
+  onAuthStateChanged(auth, async user => {
+    const admin = user && user.email === ADMIN_EMAIL;
+    $("loginBox").hidden = !!admin; $("payBox").hidden = !admin;
+    if (user && !admin) { $("lMsg").textContent = "هذا الحساب ليس مسؤول."; $("lMsg").className = "msg bad"; await signOut(auth); }
+    if (admin) { const s = await getDoc(ref); const d = s.exists() ? s.data() : {}; F.forEach(k => $(ids[k]).value = d[k] || ""); }
+  });
+  $("loginBox").addEventListener("submit", async e => {
+    e.preventDefault(); $("lMsg").textContent = "";
+    try { await signInWithEmailAndPassword(auth, $("lEmail").value.trim(), $("lPass").value); }
+    catch { $("lMsg").textContent = "البريد أو كلمة المرور غلط."; $("lMsg").className = "msg bad"; }
+  });
+  $("payBox").addEventListener("submit", async e => {
+    e.preventDefault(); const d = { updatedAt: serverTimestamp() }; F.forEach(k => d[k] = $(ids[k]).value.trim());
+    try { await setDoc(ref, d); $("pMsg").textContent = "انحفظت التفاصيل."; $("pMsg").className = "msg ok"; }
+    catch { $("pMsg").textContent = "ما انحفظت. تأكدي من قواعد Firestore."; $("pMsg").className = "msg bad"; }
+  });
+  $("out").onclick = () => signOut(auth);
+}
+</script>
+</body>
+</html>

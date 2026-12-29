@@ -120,6 +120,8 @@ legend{font-weight:700;color:var(--purple);padding:0 8px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
 input:focus-visible,select:focus-visible,textarea:focus-visible,.stepper button:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
 .info .todo{text-align:center}
+.payinfo{background:var(--sage2);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+.payinfo b{color:var(--teal)}.payinfo p{margin:4px 0 0;color:var(--soft)}
 .okmsg{background:var(--sage2);color:#476b40;border-radius:14px;padding:12px 14px;font-weight:700}
 .err{color:#a4485a;font-weight:700;min-height:1.2em}
 .send{justify-self:start;min-width:200px}
@@ -236,7 +238,7 @@ footer p{margin-top:6px}
    <label class="wide">ملاحظات العميل<textarea id="oNote" name="notes" rows="3"></textarea></label>
   </fieldset>
   <fieldset class="info"><legend>الدفع</legend>
-   <div class="wide todo">مكان تفاصيل الدفع</div>
+   <div class="wide todo" id="payInfo">مكان تفاصيل الدفع</div>
    <label class="wide">إرفاق الإيصال<small>صورة أو PDF</small><input id="oReceipt" name="receipt" type="file" accept="image/*,application/pdf" required></label>
   </fieldset>
   <p class="err" id="oErr" role="alert"></p>
@@ -379,5 +381,13 @@ strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){step(-1);e.preventD
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script type="module">
+/* تفاصيل الدفع تنقرى من Firebase (تتعدل من admin.html) */
+try{const m=await import('./firebase-config.js');if(m.isConfigured()){const {initializeApp}=await import(m.SDK+'/firebase-app.js');const {getFirestore,doc,getDoc}=await import(m.SDK+'/firebase-firestore.js');
+ const s=await getDoc(doc(getFirestore(initializeApp(m.firebaseConfig)),'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);
+ const box=document.getElementById('payInfo');if(L.length||d.note){box.textContent='';box.className='wide payinfo';const h=document.createElement('b');h.textContent='حولوا المبلغ على:';box.append(h);
+ for(const [k,v] of L){const r=document.createElement('div');const kk=document.createElement('span');kk.textContent=k+': ';const vv=document.createElement('strong');vv.textContent=v;r.append(kk,vv);box.append(r)}
+ if(d.note){const n=document.createElement('p');n.textContent=d.note;box.append(n)}}}}}catch(e){}
+</script>
 </body>
 </html>
