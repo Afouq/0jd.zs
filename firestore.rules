@@ -76,6 +76,10 @@ service cloud.firestore {
                         || (!exists(/databases/$(database)/documents/counters/orders)
                          && request.resource.data.n == 0));
     }
+    // التكلفة: مخفية، المسؤولة بس تقرأ وتعدل
+    match /private/costs {
+      allow read, write: if isAdmin();
+    }
     match /{document=**} {
       allow read, write: if false;
     }

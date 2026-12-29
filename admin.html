@@ -29,7 +29,7 @@ button.sec{background:transparent;color:var(--teal)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
-.units div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}.box h3{font-size:17px;margin:14px 0 8px}
+.units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}.box h3{font-size:17px;margin:14px 0 8px}
 .vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.vis small{display:block;color:var(--soft)}.vis b{font-size:28px;color:var(--teal)}
 .prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 84px 84px minmax(0,1fr);gap:8px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
 .prow b{align-self:center}
@@ -73,8 +73,10 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   <div class="vis"><div><small>اليوم</small><b id="oToday">0</b></div><div><small>هذا الشهر</small><b id="oMonth">0</b></div><div><small>من البداية</small><b id="oTotal">0</b></div></div>
   <h3>المبيعات (ر.ع)</h3>
   <div class="vis"><div><small>اليوم</small><b id="sToday">0</b></div><div><small>هذا الشهر</small><b id="sMonth">0</b></div><div><small>من البداية</small><b id="sTotal">0</b></div></div>
-  <p class="note">المبيعات سعر المنتجات بعد الخصم، بدون رسوم التوصيل.</p>
-  <h3>المباع من كل منتج (من البداية)</h3>
+  <h3>الربح (ر.ع)</h3>
+  <div class="vis"><div><small>اليوم</small><b id="pToday">0</b></div><div><small>هذا الشهر</small><b id="pMonth">0</b></div><div><small>من البداية</small><b id="pTotal">0</b></div></div>
+  <p class="note">المبيعات سعر البيع بعد الخصم، بدون رسوم التوصيل. الربح هو المبيعات ناقص التكلفة اللي تكتبينها تحت في المنتجات. ما تشمل تكلفة الفاصل والتغليف إلا لو زدتيها على التكلفة.</p>
+  <h3>كل منتج (من البداية)</h3>
   <div id="unitRows" class="units"></div>
   <p class="msg" id="vMsg"></p>
   <button type="button" class="sec" id="vRefresh">تحديث</button>
@@ -82,7 +84,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
 
  <form class="box" id="prodBox" hidden>
   <h2>المنتجات</h2>
-  <p class="note">لكل منتج: متوفر، نفد، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة. اكتبي المخزون لكل منتج وباقة. يطلع للعملاء «المتبقي في المخزون»، وينقص بروحه مع كل طلب ينرسل، ولما يوصل صفر يطلع «نفد». لو خليتي المخزون فاضي، ما يطلع رقم ولا ينقص.</p>
+  <p class="note">لكل منتج: متوفر، نفد، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة، والتكلفة (ما تطلع للعملاء). اكتبي المخزون لكل منتج وباقة. يطلع للعملاء «المتبقي في المخزون»، وينقص بروحه مع كل طلب ينرسل، ولما يوصل صفر يطلع «نفد». لو خليتي المخزون فاضي، ما يطلع رقم ولا ينقص.</p>
   <div id="prodRows"></div>
   <button type="submit">حفظ المنتجات</button>
   <p class="msg" id="prMsg"></p>
@@ -123,37 +125,49 @@ else {
   };
   const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", pa5: "باقة A5", pa6: "باقة A6" };
   const r3 = n => String(Math.round(n * 1000) / 1000);
+  /* التكلفة: مخفية عن العملاء، المسؤولة بس تقرأها */
+  const cref = doc(db, "private", "costs");
+  const COST0 = { a5: 12, a6: 5.5, digi: 0, wall: 0.8, stk: 0.8, pa5: 13.6, pa6: 7.1 };
+  const loadCosts = async () => { try { const s = await getDoc(cref); return s.exists() ? { ...COST0, ...(s.data().items || {}) } : { ...COST0 }; } catch { return { ...COST0 }; } };
   const loadSales = async () => {
     $("vMsg").textContent = "";
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date()), mon = day.slice(0, 7);
     let snap; try { snap = await getDocs(collection(db, "orders")); } catch { $("vMsg").textContent = "ما قدرت أقرأ المبيعات. تأكدي إنش نشرتي قواعد Firestore الجديدة."; $("vMsg").className = "msg bad"; return; }
-    const c = { d: 0, m: 0, t: 0 }, g = { d: 0, m: 0, t: 0 }, units = {};
+    const cost = await loadCosts();
+    const c = { d: 0, m: 0, t: 0 }, g = { d: 0, m: 0, t: 0 }, pf = { d: 0, m: 0, t: 0 }, units = {}, rev = {}, prof = {};
     snap.forEach(x => { const o = x.data(), v = +o.goods || 0, dt = String(o.date || "");
-      c.t++; g.t += v; if (dt.startsWith(mon)) { c.m++; g.m += v; } if (dt === day) { c.d++; g.d += v; }
-      (o.items || []).forEach(i => { units[i.id] = (units[i.id] || 0) + (+i.q || 0); }); });
+      let op = 0;
+      (o.items || []).forEach(i => { const q = +i.q || 0, pr = +i.p || 0, k = (pr - (cost[i.id] || 0)) * q;
+        units[i.id] = (units[i.id] || 0) + q; rev[i.id] = (rev[i.id] || 0) + pr * q; prof[i.id] = (prof[i.id] || 0) + k; op += k; });
+      c.t++; g.t += v; pf.t += op; if (dt.startsWith(mon)) { c.m++; g.m += v; pf.m += op; } if (dt === day) { c.d++; g.d += v; pf.d += op; } });
+    $("pToday").textContent = r3(pf.d); $("pMonth").textContent = r3(pf.m); $("pTotal").textContent = r3(pf.t);
     $("oToday").textContent = c.d; $("oMonth").textContent = c.m; $("oTotal").textContent = c.t;
     $("sToday").textContent = r3(g.d); $("sMonth").textContent = r3(g.m); $("sTotal").textContent = r3(g.t);
     $("unitRows").innerHTML = "";
-    for (const id in NAMES) { const row = document.createElement("div"); const a = document.createElement("span"); a.textContent = NAMES[id]; const b = document.createElement("b"); b.textContent = units[id] || 0; row.append(a, b); $("unitRows").append(row); }
+    for (const id in NAMES) { const row = document.createElement("div"); const a = document.createElement("span"); a.textContent = NAMES[id]; const b = document.createElement("b"); b.textContent = `باع ${units[id] || 0} · مبيعات ${r3(rev[id] || 0)} · ربح ${r3(prof[id] || 0)} ر.ع`; row.append(a, b); $("unitRows").append(row); }
   };
   $("vRefresh").onclick = () => { loadVisits(); loadSales(); };
   onAuthStateChanged(auth, user => { const admin = user && user.email === ADMIN_EMAIL; $("visBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
   const PR = [["a5","المفكرة المطبوعة A5"],["a6","المفكرة المطبوعة A6"],["digi","النسخة الرقمية"],["wall","تقويم حائط A3"],["stk","ورقة ملصقات A5"],["pa5","باقة A5"],["pa6","باقة A6"]];
   const pref = doc(db, "settings", "products");
-  $("prodRows").innerHTML = PR.map(([id, n]) => `<div class="prow"><b>${n}</b><label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفد</option></select></label><label id="lw-${id}">المخزون<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label><label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label><label class="chk"><input id="b-${id}" type="checkbox"> الأكثر مبيعاً</label></div>`).join("");
+  $("prodRows").innerHTML = PR.map(([id, n]) => `<div class="prow"><b>${n}</b><label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفد</option></select></label><label id="lw-${id}">المخزون<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label><label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label><label>التكلفة ر.ع<input id="c-${id}" type="number" min="0" max="999" step="0.001" inputmode="decimal"></label><label class="chk"><input id="b-${id}" type="checkbox"> الأكثر مبيعاً</label></div>`).join("");
     onAuthStateChanged(auth, async user => {
     const admin = user && user.email === ADMIN_EMAIL; $("prodBox").hidden = !admin; if (!admin) return;
     const s = await getDoc(pref); const it = s.exists() ? (s.data().items || {}) : {};
+    const cs = await loadCosts(); for (const [id] of PR) $("c-" + id).value = cs[id] ?? "";
     for (const [id] of PR) { const x = it[id] || {}; $("s-" + id).value = x.status === "soldout" ? "soldout" : "available"; $("d-" + id).value = x.discount || ""; $("b-" + id).checked = !!x.best; const st = await getDoc(doc(db, "stock", id)); $("l-" + id).value = st.exists() ? st.data().left : ""; }
   });
   $("prodBox").addEventListener("submit", async e => {
-    e.preventDefault(); const items = {}, stock = {};
+    e.preventDefault(); const items = {}, stock = {}, costs = {};
     for (const [id, n] of PR) {
       const st = $("s-" + id).value, lraw = $("l-" + id).value.trim(), left = Math.floor(+lraw || 0), dis = Math.floor(+$("d-" + id).value || 0);
       if (dis < 0 || dis > 90) { $("prMsg").textContent = "الخصم لـ " + n + " لازم يكون من 0 لين 90."; $("prMsg").className = "msg bad"; return; }
+      const craw = $("c-" + id).value.trim(), cv = +craw;
+      if (craw !== "" && !(cv >= 0 && cv <= 999)) { $("prMsg").textContent = "التكلفة لـ " + n + " لازم تكون رقم من 0."; $("prMsg").className = "msg bad"; return; }
+      costs[id] = craw === "" ? 0 : Math.round(cv * 1000) / 1000;
       items[id] = { status: st, discount: dis, best: $("b-" + id).checked }; if (lraw !== "") stock[id] = Math.max(0, Math.min(999, left));
     }
-    try { const b = writeBatch(db); b.set(pref, { items, updatedAt: serverTimestamp() }); for (const id in stock) b.set(doc(db, "stock", id), { left: stock[id] }); await b.commit(); $("prMsg").textContent = "انحفظت المنتجات."; $("prMsg").className = "msg ok"; }
+    try { const b = writeBatch(db); b.set(pref, { items, updatedAt: serverTimestamp() }); b.set(cref, { items: costs, updatedAt: serverTimestamp() }); for (const id in stock) b.set(doc(db, "stock", id), { left: stock[id] }); await b.commit(); loadSales(); $("prMsg").textContent = "انحفظت المنتجات."; $("prMsg").className = "msg ok"; }
     catch { $("prMsg").textContent = "ما انحفظت. تأكدي من قواعد Firestore."; $("prMsg").className = "msg bad"; }
   });
 }
