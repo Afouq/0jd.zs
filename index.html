@@ -122,6 +122,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.stepper button:
 .info .todo{text-align:center}
 .payinfo{background:var(--sage2);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
 .payinfo b{color:var(--teal)}.payinfo p{margin:4px 0 0;color:var(--soft)}
+.sts{display:flex;flex-wrap:wrap;gap:6px}
+.st{font-size:13px;font-weight:700;border-radius:12px;padding:2px 10px}
+.st.out{background:#efd9dc;color:#8e3b4b}.st.lim{background:#f6e7c9;color:#7a5a1c}.st.disc{background:var(--teal);color:var(--peach)}
+.price s{color:var(--soft);font-size:15px}
+.btn.off{background:#e6ddd3;color:var(--soft);border-color:#e6ddd3;cursor:not-allowed}
+.gone .pic img,.gone .thumbs img{filter:grayscale(.7);opacity:.6}
+.qrow.gone{opacity:.55}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
 .okmsg{background:var(--sage2);color:#476b40;border-radius:14px;padding:12px 14px;font-weight:700}
 .err{color:#a4485a;font-weight:700;min-height:1.2em}
 .send{justify-self:start;min-width:200px}
@@ -276,11 +284,22 @@ const products=[
  {id:'wall',img:'wall',wide:1,tag:['للحائط','t2'],name:'تقويم حائط 2027 A3',price:'3',text:'السنة كاملة في لوحة وحدة: 12 شهر مع الأشهر الهجرية، الأسبوع يبدأ من السبت، ومكان لعنوان سنتكم.'},
  {id:'stk',img:'stickers',tag:['ملصقات','t2'],name:'ورقة ملصقات A5',price:'1.5',text:'ملصقات بألوان المفكرة: يومي، أسبوعي، شهري، مهام اليوم، مذاكرة، اختبار، موعد، ملاحظات وغيرها.'}
 ];
-document.getElementById('cards').innerHTML=products.map(p=>`<article class="card"><div class="pic${p.wide?' wide':''}"><img src="img/${p.img}.jpg" alt="${p.name}" loading="lazy"></div><div class="body"><span class="tag ${p.tag[1]}">${p.tag[0]}</span><h3>${p.name}</h3><p>${p.text}</p><div class="price"><b>${p.price}</b><span>ر.ع</span></div><a class="btn pri" href="#order" data-pick="${p.id}">اطلب</a></div></article>`).join('');
+const ST={};
+const stOf=id=>ST[id]||{};
+const fmt3=n=>String(Math.round(n*1000)/1000);
+const discOf=id=>{const d=Math.round(+stOf(id).discount||0);return d>0&&d<100?d:0};
+const priceOf=(id,base)=>{const d=discOf(id);return d?Math.round(base*(100-d)*10)/1000:base};
+const maxOf=id=>{const s=stOf(id);return s.status==='soldout'?0:s.status==='limited'?Math.max(0,Math.min(20,Math.floor(+s.left||0))):20};
+const badge=id=>{const s=stOf(id),d=discOf(id);let b='';if(maxOf(id)===0)b+='<span class="st out">نفذ</span>';else if(s.status==='limited')b+=`<span class="st lim">كمية محدودة: باقي ${maxOf(id)}</span>`;if(d&&maxOf(id)>0)b+=`<span class="st disc">خصم ${d}%</span>`;return b?`<div class="sts">${b}</div>`:''};
+const priceHTML=(id,base)=>{const n=priceOf(id,base);return `<b>${fmt3(n)}</b><span>ر.ع</span>`+(n!==base?`<s>${fmt3(base)} ر.ع</s>`:'')};
+const buyBtn=(id,label)=>maxOf(id)===0?'<span class="btn off" aria-disabled="true">نفذ</span>':`<a class="btn pri" href="#order" data-pick="${id}">${label}</a>`;
+const renderCards=()=>{document.getElementById('cards').innerHTML=products.map(p=>`<article class="card${maxOf(p.id)===0?' gone':''}"><div class="pic${p.wide?' wide':''}"><img src="img/${p.img}.jpg" alt="${p.name}" loading="lazy"></div><div class="body"><span class="tag ${p.tag[1]}">${p.tag[0]}</span><h3>${p.name}</h3>${badge(p.id)}<p>${p.text}</p><div class="price">${priceHTML(p.id,+p.price)}</div>${buyBtn(p.id,'اطلب')}</div></article>`).join('')};
+renderCards();
 
 const items=[['المفكرة المطبوعة','#b8a9d9'],['تقويم حائط 2027 A3','#d9a3ab'],['ورقة ملصقات A5','#a9c3a0']];
 const packs=[{id:'pa5',n:'باقة A5',p:'18',was:'19.5',save:'1.5',img:'cover'},{id:'pa6',n:'باقة A6',p:'11',was:'12',save:'1',img:'three-days'}];
-document.getElementById('packlist').innerHTML=packs.map(k=>`<article class="pack"><h3>${k.n}</h3><div class="thumbs"><img src="img/${k.img}.jpg" alt="" loading="lazy"><img src="img/wall.jpg" alt="" loading="lazy" style="height:70px"><img src="img/stickers.jpg" alt="" loading="lazy"></div><ul>${items.map((x,i)=>`<li><i style="background:${x[1]}"></i>${i?x[0]:x[0]+' '+k.n.split(' ')[1]}</li>`).join('')}</ul><div class="price"><b>${k.p}</b><span>ر.ع</span><span class="was">بدل ${k.was} ر.ع</span></div><span class="save">توفير ${k.save} ر.ع</span><a class="btn pri" href="#order" data-pick="${k.id}">اطلب الباقة</a></article>`).join('');
+const renderPacks=()=>{document.getElementById('packlist').innerHTML=packs.map(k=>`<article class="pack${maxOf(k.id)===0?' gone':''}"><h3>${k.n}</h3>${badge(k.id)}<div class="thumbs"><img src="img/${k.img}.jpg" alt="" loading="lazy"><img src="img/wall.jpg" alt="" loading="lazy" style="height:70px"><img src="img/stickers.jpg" alt="" loading="lazy"></div><ul>${items.map((x,i)=>`<li><i style="background:${x[1]}"></i>${i?x[0]:x[0]+' '+k.n.split(' ')[1]}</li>`).join('')}</ul><div class="price"><b>${fmt3(priceOf(k.id,+k.p))}</b><span>ر.ع</span><span class="was">بدل ${k.was} ر.ع</span></div><span class="save">توفير ${fmt3(+k.was-priceOf(k.id,+k.p))} ر.ع</span>${buyBtn(k.id,'اطلب الباقة')}</article>`).join('')};
+renderPacks();
 
 const parts=[
  ['البداية','صفحة الاسم، وقسم «يحبهم ويحبونه» للأذكار: نيّاتي، الورد اليومي، أذكار الصباح والمساء، أذكار بعد الصلاة، الحصن الشامل، حزب الحمد، وآيات قبل الشروق والغروب.'],
@@ -317,22 +336,24 @@ const OMAN=['عُمان','+968',8];
 const cty=()=>OMAN;
 const setCountry=()=>{const c=cty(),om=c[0]==='عُمان';document.querySelectorAll('#shipBox .om').forEach(x=>x.hidden=!om);
  $('phoneLbl').textContent=`رقم الهاتف (${c[2]} أرقام، ${c[1]})`;$('giftLbl').textContent=`رقم المُهدى له (${c[2]} أرقام، ${c[1]})`;for(const i of['oPhone','oGiftPhone'])$(i).maxLength=c[2]};
-const shop=[...products.map(p=>({id:p.id,n:p.name,p:+p.price})),...packs.map(k=>({id:k.id,n:k.n,p:+k.p,s:'مفكرة + تقويم حائط + ملصقات'}))];
+const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}})),...packs.map(k=>({id:k.id,n:k.n,b:+k.p,s:'مفكرة + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}}))];
 const qty={};shop.forEach(x=>qty[x.id]=0);
-$('qtyList').innerHTML=shop.map(x=>`<div class="qrow"><div class="qn">${x.n}<small>${x.p} ر.ع${x.s?' · '+x.s:''}</small></div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output id="q-${x.id}">0</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}">+</button></div></div>`).join('');
+const renderQty=()=>{$('qtyList').innerHTML=shop.map(x=>`<div class="qrow${maxOf(x.id)===0?' gone':''}"><div class="qn">${x.n}<small>${fmt3(x.p)} ر.ع${x.p!==x.b?' (بدل '+fmt3(x.b)+')':''}${x.s?' · '+x.s:''}</small>${badge(x.id)}</div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output id="q-${x.id}">0</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}">+</button></div></div>`).join('')};
+renderQty();
+window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);renderCards();renderPacks();renderQty();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
 const fmt=n=>String(Math.round(n*1000)/1000);
 const FEE={'مكتب':1,'الموقع':2};
 const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
-const sync=()=>{shop.forEach(x=>$('q-'+x.id).textContent=qty[x.id]);
+const sync=()=>{shop.forEach(x=>{$('q-'+x.id).textContent=qty[x.id];const pl=document.querySelector(`button[data-id="${x.id}"][data-d="1"]`);if(pl)pl.disabled=qty[x.id]>=maxOf(x.id)});
  const digi=qty.digi>0,phys=shop.some(x=>x.id!=='digi'&&qty[x.id]>0),om=true,dc=radio('dest_choice'),fee=phys?(FEE[dc]||0):0;
  $('total').textContent=fmt(shop.reduce((t,x)=>t+x.p*qty[x.id],0)+fee);
  $('feeNote').textContent=!phys?'':fee?`شامل التوصيل ${fee} ر.ع`:'بدون التوصيل';
  if(om)$('omAddrWrap').hidden=dc!=='الموقع';
  $('digiSizeWrap').hidden=!digi;$('shipBox').hidden=digi&&!phys;$('giftWrap').hidden=radio('gift_choice')!=='نعم';
  try{localStorage.setItem('m27qty',JSON.stringify(qty))}catch(e){}};
-try{const q=JSON.parse(localStorage.getItem('m27qty')||'{}');for(const k in q)if(k in qty)qty[k]=Math.max(0,Math.min(20,q[k]|0))}catch(e){}
-$('qtyList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;qty[id]=Math.max(0,Math.min(20,qty[id]+(+b.dataset.d)));sync()});
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-pick]');if(!a)return;const id=a.dataset.pick;if(qty[id]===0)qty[id]=1;sync();$('oDone').hidden=true;$('orderForm').hidden=false});
+try{const q=JSON.parse(localStorage.getItem('m27qty')||'{}');for(const k in q)if(k in qty)qty[k]=Math.max(0,Math.min(maxOf(k),q[k]|0))}catch(e){}
+$('qtyList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;qty[id]=Math.max(0,Math.min(maxOf(id),qty[id]+(+b.dataset.d)));sync()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-pick]');if(!a)return;const id=a.dataset.pick;if(qty[id]===0&&maxOf(id)>0)qty[id]=1;sync();$('oDone').hidden=true;$('orderForm').hidden=false});
 document.addEventListener('change',e=>{if(e.target.name==='gift_choice'||e.target.name==='dest_choice')sync()});
 for(const i of['oPhone','oGiftPhone'])$(i).addEventListener('input',e=>{const t=e.target,c=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,cty()[2]);if(c!==t.value)t.value=c});
 $('orderForm').addEventListener('submit',e=>{e.preventDefault();
@@ -392,6 +413,7 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
  const [{initializeApp},{getFirestore,doc,getDoc,runTransaction}]=await Promise.all([import(m.SDK+'/firebase-app.js'),import(m.SDK+'/firebase-firestore.js')]);
  const db=getFirestore(initializeApp(m.firebaseConfig));
  window.nextOrderId=async()=>{const ref=doc(db,'counters','orders');const n=await runTransaction(db,async t=>{const s=await t.get(ref);const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});return cur});return 'jd'+String(n).padStart(3,'0')};
+ getDoc(doc(db,'settings','products')).then(p=>{if(p.exists()&&window.applyProducts)window.applyProducts(p.data().items||{})}).catch(()=>{});
  const s=await getDoc(doc(db,'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);
  const box=document.getElementById('payInfo');if(L.length||d.note){box.textContent='';box.className='wide payinfo';const h=document.createElement('b');h.textContent='حولوا المبلغ على:';box.append(h);
  for(const [k,v] of L){const r=document.createElement('div');const kk=document.createElement('span');kk.textContent=k+': ';const vv=document.createElement('strong');vv.textContent=v;r.append(kk,vv);box.append(r)}

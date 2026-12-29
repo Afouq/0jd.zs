@@ -24,6 +24,11 @@ button.sec{background:transparent;color:var(--teal)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
+.prow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 90px 90px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
+.prow b{align-self:center}
+.prow label{font-size:14px;font-weight:500}
+select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-height:46px;background:#fff;width:100%}
+@media(max-width:560px){.prow{grid-template-columns:1fr 1fr}.prow b{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -49,6 +54,14 @@ button.sec{background:transparent;color:var(--teal)}
   <label>ملاحظة للعملاء<textarea id="pNote" rows="3"></textarea></label>
   <div class="row"><button type="submit">حفظ</button><button type="button" class="sec" id="out">خروج</button></div>
   <p class="msg" id="pMsg"></p>
+ </form>
+
+ <form class="box" id="prodBox" hidden>
+  <h2>المنتجات</h2>
+  <p class="note">لكل منتج: متوفر، نفذ، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة. الكمية ما تنقص بروحها مع الطلبات، عدليها أنتِ.</p>
+  <div id="prodRows"></div>
+  <button type="submit">حفظ المنتجات</button>
+  <p class="msg" id="prMsg"></p>
  </form>
 </main>
 <script type="module">
@@ -78,6 +91,27 @@ else {
     catch { $("pMsg").textContent = "ما انحفظت. تأكدي من قواعد Firestore."; $("pMsg").className = "msg bad"; }
   });
   $("out").onclick = () => signOut(auth);
+  const PR = [["a5","المفكرة المطبوعة A5"],["a6","المفكرة المطبوعة A6"],["digi","النسخة الرقمية"],["wall","تقويم حائط A3"],["stk","ورقة ملصقات A5"],["pa5","باقة A5"],["pa6","باقة A6"]];
+  const pref = doc(db, "settings", "products");
+  $("prodRows").innerHTML = PR.map(([id, n]) => `<div class="prow"><b>${n}</b><label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفذ</option><option value="limited">كمية محدودة</option></select></label><label id="lw-${id}">الباقي<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label><label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label></div>`).join("");
+  const showLeft = () => PR.forEach(([id]) => { $("lw-" + id).style.visibility = $("s-" + id).value === "limited" ? "visible" : "hidden"; });
+  $("prodRows").addEventListener("change", showLeft);
+  onAuthStateChanged(auth, async user => {
+    const admin = user && user.email === ADMIN_EMAIL; $("prodBox").hidden = !admin; if (!admin) return;
+    const s = await getDoc(pref); const it = s.exists() ? (s.data().items || {}) : {};
+    PR.forEach(([id]) => { const x = it[id] || {}; $("s-" + id).value = x.status || "available"; $("l-" + id).value = x.left ?? ""; $("d-" + id).value = x.discount || ""; });
+    showLeft();
+  });
+  $("prodBox").addEventListener("submit", async e => {
+    e.preventDefault(); const items = {};
+    for (const [id, n] of PR) {
+      const st = $("s-" + id).value, left = Math.floor(+$("l-" + id).value || 0), dis = Math.floor(+$("d-" + id).value || 0);
+      if (dis < 0 || dis > 90) { $("prMsg").textContent = "الخصم لـ " + n + " لازم يكون من 0 لين 90."; $("prMsg").className = "msg bad"; return; }
+      items[id] = { status: st, left: st === "limited" ? Math.max(0, left) : 0, discount: dis };
+    }
+    try { await setDoc(pref, { items, updatedAt: serverTimestamp() }); $("prMsg").textContent = "انحفظت المنتجات."; $("prMsg").className = "msg ok"; }
+    catch { $("prMsg").textContent = "ما انحفظت. تأكدي من قواعد Firestore."; $("prMsg").className = "msg bad"; }
+  });
 }
 </script>
 </body>
