@@ -54,6 +54,8 @@ service cloud.firestore {
     match /orders/{oid} {
       allow read, delete: if isAdmin();
       allow update: if false;
+      // المسؤولة تقدر تضيف طلب ما انحسب بيدها
+      allow create: if isAdmin() && request.resource.data.n is int && oid.matches('jd[0-9]{3,}');
       allow create: if request.resource.data.keys().hasOnly(['n', 'items', 'goods', 'fee', 'date'])
                     && request.resource.data.n is int
                     && ((request.resource.data.n < 10 && oid == 'jd00' + string(request.resource.data.n))
