@@ -24,11 +24,12 @@ button.sec{background:transparent;color:var(--teal)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
-.prow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 90px 90px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 84px 84px minmax(0,1fr);gap:8px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
 .prow b{align-self:center}
 .prow label{font-size:14px;font-weight:500}
 select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-height:46px;background:#fff;width:100%}
-@media(max-width:560px){.prow{grid-template-columns:1fr 1fr}.prow b{grid-column:1/-1}}
+.chk{display:flex!important;align-items:center;gap:6px;min-height:46px}.chk input{width:20px;min-height:0;height:20px}
+@media(max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow b{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -58,7 +59,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
 
  <form class="box" id="prodBox" hidden>
   <h2>المنتجات</h2>
-  <p class="note">لكل منتج: متوفر، نفذ، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة. اكتبي المخزون لكل منتج وباقة. يطلع للعملاء «المتبقي في المخزون»، وينقص بروحه مع كل طلب ينرسل، ولما يوصل صفر يطلع «نفذ». لو خليتي المخزون فاضي، ما يطلع رقم ولا ينقص.</p>
+  <p class="note">لكل منتج: متوفر، نفد، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة. اكتبي المخزون لكل منتج وباقة. يطلع للعملاء «المتبقي في المخزون»، وينقص بروحه مع كل طلب ينرسل، ولما يوصل صفر يطلع «نفد». لو خليتي المخزون فاضي، ما يطلع رقم ولا ينقص.</p>
   <div id="prodRows"></div>
   <button type="submit">حفظ المنتجات</button>
   <p class="msg" id="prMsg"></p>
@@ -93,18 +94,18 @@ else {
   $("out").onclick = () => signOut(auth);
   const PR = [["a5","المفكرة المطبوعة A5"],["a6","المفكرة المطبوعة A6"],["digi","النسخة الرقمية"],["wall","تقويم حائط A3"],["stk","ورقة ملصقات A5"],["pa5","باقة A5"],["pa6","باقة A6"]];
   const pref = doc(db, "settings", "products");
-  $("prodRows").innerHTML = PR.map(([id, n]) => `<div class="prow"><b>${n}</b><label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفذ</option></select></label><label id="lw-${id}">المخزون<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label><label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label></div>`).join("");
+  $("prodRows").innerHTML = PR.map(([id, n]) => `<div class="prow"><b>${n}</b><label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفد</option></select></label><label id="lw-${id}">المخزون<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label><label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label><label class="chk"><input id="b-${id}" type="checkbox"> الأكثر مبيعاً</label></div>`).join("");
     onAuthStateChanged(auth, async user => {
     const admin = user && user.email === ADMIN_EMAIL; $("prodBox").hidden = !admin; if (!admin) return;
     const s = await getDoc(pref); const it = s.exists() ? (s.data().items || {}) : {};
-    for (const [id] of PR) { const x = it[id] || {}; $("s-" + id).value = x.status === "soldout" ? "soldout" : "available"; $("d-" + id).value = x.discount || ""; const st = await getDoc(doc(db, "stock", id)); $("l-" + id).value = st.exists() ? st.data().left : ""; }
+    for (const [id] of PR) { const x = it[id] || {}; $("s-" + id).value = x.status === "soldout" ? "soldout" : "available"; $("d-" + id).value = x.discount || ""; $("b-" + id).checked = !!x.best; const st = await getDoc(doc(db, "stock", id)); $("l-" + id).value = st.exists() ? st.data().left : ""; }
   });
   $("prodBox").addEventListener("submit", async e => {
     e.preventDefault(); const items = {}, stock = {};
     for (const [id, n] of PR) {
       const st = $("s-" + id).value, lraw = $("l-" + id).value.trim(), left = Math.floor(+lraw || 0), dis = Math.floor(+$("d-" + id).value || 0);
       if (dis < 0 || dis > 90) { $("prMsg").textContent = "الخصم لـ " + n + " لازم يكون من 0 لين 90."; $("prMsg").className = "msg bad"; return; }
-      items[id] = { status: st, discount: dis }; if (lraw !== "") stock[id] = Math.max(0, Math.min(999, left));
+      items[id] = { status: st, discount: dis, best: $("b-" + id).checked }; if (lraw !== "") stock[id] = Math.max(0, Math.min(999, left));
     }
     try { const b = writeBatch(db); b.set(pref, { items, updatedAt: serverTimestamp() }); for (const id in stock) b.set(doc(db, "stock", id), { left: stock[id] }); await b.commit(); $("prMsg").textContent = "انحفظت المنتجات."; $("prMsg").className = "msg ok"; }
     catch { $("prMsg").textContent = "ما انحفظت. تأكدي من قواعد Firestore."; $("prMsg").className = "msg bad"; }
