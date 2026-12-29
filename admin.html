@@ -24,6 +24,8 @@ button.sec{background:transparent;color:var(--teal)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
+.units div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}.box h3{font-size:17px;margin:14px 0 8px}
+.vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.vis small{display:block;color:var(--soft)}.vis b{font-size:28px;color:var(--teal)}
 .prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 84px 84px minmax(0,1fr);gap:8px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
 .prow b{align-self:center}
 .prow label{font-size:14px;font-weight:500}
@@ -57,6 +59,22 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   <p class="msg" id="pMsg"></p>
  </form>
 
+ <section class="box" id="visBox" hidden>
+  <h2>الزوار والمبيعات</h2>
+  <h3>عدد الزوار</h3>
+  <p class="note">كل متصفح ينحسب مرة وحدة في اليوم، بتوقيت مسقط.</p>
+  <div class="vis"><div><small>اليوم</small><b id="vToday">0</b></div><div><small>هذا الشهر</small><b id="vMonth">0</b></div><div><small>من البداية</small><b id="vTotal">0</b></div></div>
+  <h3>الطلبات</h3>
+  <div class="vis"><div><small>اليوم</small><b id="oToday">0</b></div><div><small>هذا الشهر</small><b id="oMonth">0</b></div><div><small>من البداية</small><b id="oTotal">0</b></div></div>
+  <h3>المبيعات (ر.ع)</h3>
+  <div class="vis"><div><small>اليوم</small><b id="sToday">0</b></div><div><small>هذا الشهر</small><b id="sMonth">0</b></div><div><small>من البداية</small><b id="sTotal">0</b></div></div>
+  <p class="note">المبيعات سعر المنتجات بعد الخصم، بدون رسوم التوصيل.</p>
+  <h3>المباع من كل منتج (من البداية)</h3>
+  <div id="unitRows" class="units"></div>
+  <p class="msg" id="vMsg"></p>
+  <button type="button" class="sec" id="vRefresh">تحديث</button>
+ </section>
+
  <form class="box" id="prodBox" hidden>
   <h2>المنتجات</h2>
   <p class="note">لكل منتج: متوفر، نفد، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة. اكتبي المخزون لكل منتج وباقة. يطلع للعملاء «المتبقي في المخزون»، وينقص بروحه مع كل طلب ينرسل، ولما يوصل صفر يطلع «نفد». لو خليتي المخزون فاضي، ما يطلع رقم ولا ينقص.</p>
@@ -73,7 +91,7 @@ let ok = isConfigured(), sdk = [];
 if (ok) { try { sdk = await Promise.all(["app","auth","firestore"].map(n => import(SDK + "/firebase-" + n + ".js"))); } catch { ok = false; $("cfgMsg").textContent = "ما قدرت أوصل لـ Firebase من هنا. افتحي الصفحة من رابط الموقع."; } }
 if (!ok) { $("cfgMsg").hidden = false; }
 else {
-  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch }] = sdk;
+  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch, collection, getDocs }] = sdk;
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), ref = doc(db, "settings", "payment");
   onAuthStateChanged(auth, async user => {
     const admin = user && user.email === ADMIN_EMAIL;
@@ -92,6 +110,29 @@ else {
     catch { $("pMsg").textContent = "ما انحفظت. تأكدي من قواعد Firestore."; $("pMsg").className = "msg bad"; }
   });
   $("out").onclick = () => signOut(auth);
+  const loadVisits = async () => {
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date());
+    const ids = ["d-" + day, "m-" + day.slice(0, 7), "total"], out = ["vToday", "vMonth", "vTotal"];
+    const snaps = await Promise.all(ids.map(id => getDoc(doc(db, "visits", id)).catch(() => null)));
+    snaps.forEach((s, i) => { $(out[i]).textContent = s && s.exists() ? (s.data().n || 0) : 0; });
+  };
+  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", pa5: "باقة A5", pa6: "باقة A6" };
+  const r3 = n => String(Math.round(n * 1000) / 1000);
+  const loadSales = async () => {
+    $("vMsg").textContent = "";
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date()), mon = day.slice(0, 7);
+    let snap; try { snap = await getDocs(collection(db, "orders")); } catch { $("vMsg").textContent = "ما قدرت أقرأ المبيعات. تأكدي إنش نشرتي قواعد Firestore الجديدة."; $("vMsg").className = "msg bad"; return; }
+    const c = { d: 0, m: 0, t: 0 }, g = { d: 0, m: 0, t: 0 }, units = {};
+    snap.forEach(x => { const o = x.data(), v = +o.goods || 0, dt = String(o.date || "");
+      c.t++; g.t += v; if (dt.startsWith(mon)) { c.m++; g.m += v; } if (dt === day) { c.d++; g.d += v; }
+      (o.items || []).forEach(i => { units[i.id] = (units[i.id] || 0) + (+i.q || 0); }); });
+    $("oToday").textContent = c.d; $("oMonth").textContent = c.m; $("oTotal").textContent = c.t;
+    $("sToday").textContent = r3(g.d); $("sMonth").textContent = r3(g.m); $("sTotal").textContent = r3(g.t);
+    $("unitRows").innerHTML = "";
+    for (const id in NAMES) { const row = document.createElement("div"); const a = document.createElement("span"); a.textContent = NAMES[id]; const b = document.createElement("b"); b.textContent = units[id] || 0; row.append(a, b); $("unitRows").append(row); }
+  };
+  $("vRefresh").onclick = () => { loadVisits(); loadSales(); };
+  onAuthStateChanged(auth, user => { const admin = user && user.email === ADMIN_EMAIL; $("visBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
   const PR = [["a5","المفكرة المطبوعة A5"],["a6","المفكرة المطبوعة A6"],["digi","النسخة الرقمية"],["wall","تقويم حائط A3"],["stk","ورقة ملصقات A5"],["pa5","باقة A5"],["pa6","باقة A6"]];
   const pref = doc(db, "settings", "products");
   $("prodRows").innerHTML = PR.map(([id, n]) => `<div class="prow"><b>${n}</b><label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفد</option></select></label><label id="lw-${id}">المخزون<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label><label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label><label class="chk"><input id="b-${id}" type="checkbox"> الأكثر مبيعاً</label></div>`).join("");

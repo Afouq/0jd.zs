@@ -209,7 +209,7 @@ select:disabled{opacity:.6}
 footer{padding:34px 0;text-align:center;color:var(--soft);font-size:15px}
 footer .brand{font-size:30px;display:block;margin-bottom:4px}
 
-@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero figure{order:-1}.hero{padding-top:20px}.lead{font-size:19px}}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero figure,.hero .car{order:-1}.hero{padding-top:20px}.lead{font-size:19px}}
 @media(max-width:600px){nav a{padding:8px 9px;font-size:14px}.wrap{padding:0 16px}section.band{padding:48px 0}}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:44px;height:44px;border-radius:50%}
@@ -232,6 +232,21 @@ footer p{margin-top:6px}
 .adm{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin-top:6px;border:1px solid rgba(236,204,184,.5);border-radius:22px;color:var(--peach);text-decoration:none;font-size:14px}
 .adm:hover,.adm:focus-visible{background:rgba(236,204,184,.14);outline:none}
 
+/* الكاروسيل */
+.car{position:relative;border-radius:22px;overflow:hidden;background:#f9f5ec;box-shadow:0 18px 40px -20px rgba(0,0,0,.45)}
+.ctrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;outline:none}
+.ctrack::-webkit-scrollbar{display:none}
+.cslide{flex:0 0 100%;scroll-snap-align:center;margin:0;position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.cslide img{width:100%;height:100%;object-fit:contain;padding:14px 14px 40px}
+.cslide figcaption{position:absolute;bottom:30px;left:0;right:0;text-align:center;direction:rtl;font-size:14px;font-weight:700;color:var(--teal)}
+.cnav{position:absolute;top:calc(50% - 30px);width:38px;height:38px;border-radius:50%;border:0;background:rgba(13,51,64,.75);color:var(--peach);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cnav.prev{left:10px}.cnav.next{right:10px}
+.cdots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.cdots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(13,51,64,.25);cursor:pointer}
+.cdots button[aria-current="true"]{background:var(--teal);width:20px;border-radius:5px}
+.fasel{display:inline-block;margin:2px 0 4px;padding:2px 10px;border-radius:12px;background:#e9e1f5;color:#5a4a86;font-size:13px;font-weight:700}
+@media(max-width:600px){.cslide{aspect-ratio:1/1}.cnav{width:32px;height:32px;font-size:20px}.cslide figcaption{font-size:13px}}
+.dpick{border:1.5px solid var(--lav2);border-radius:16px;padding:10px 14px;margin:12px 0 0;display:grid;gap:6px}.dpick legend{font-weight:700;padding:0 6px}
 /* الجوال: أحجام أصغر */
 @media(max-width:600px){
 body{font-size:15px;line-height:1.6;background-size:18px 18px}
@@ -310,7 +325,12 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
   <div class="acts"><a class="btn pri" href="#products">شوفوا الأسعار</a><a class="btn sec" href="#inside">وش داخل المفكرة</a></div>
   <p class="quote">«كل يوم صفحة من القصة»</p>
  </div>
- <figure><img src="img/hero.jpg" width="1000" height="755" alt="غلاف مفكرة 2027 بين صفحتين من داخلها"></figure>
+ <div class="car" id="car" dir="ltr" aria-roledescription="carousel" aria-label="صور مفكرة 2027">
+  <div class="ctrack" id="ctrack" tabindex="0"></div>
+  <button type="button" class="cnav prev" id="cPrev" aria-label="الصورة السابقة">‹</button>
+  <button type="button" class="cnav next" id="cNext" aria-label="الصورة التالية">›</button>
+  <div class="cdots" id="cdots"></div>
+ </div>
 </div></section>
 
 <section class="band paper" id="products"><div class="wrap">
@@ -350,6 +370,11 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
     <div id="cartList"></div>
     <div class="ototal"><span>المجموع</span><b id="cartTotal">0</b><span>ر.ع</span><small>بدون التوصيل</small></div>
     <div class="gulf"><p><b>من دول الخليج؟</b> الطلب من الإمارات والسعودية وقطر والبحرين والكويت يكون عن طريق دايركت انستجرام.</p><a class="btn pri" href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">راسلونا في انستجرام</a></div>
+    <fieldset id="digiSizeWrap" class="dpick" hidden><legend>النسخة الرقمية: تابلت أو آيباد؟</legend>
+     <label class="opt"><input type="radio" name="size" value="تابلت (متوافق مع سامسونج)"> تابلت (متوافق مع سامسونج)</label>
+     <label class="opt"><input type="radio" name="size" value="آيباد (متوافق مع أبل)"> آيباد (متوافق مع أبل)</label>
+    </fieldset>
+    <p class="err" id="oErr1" role="alert"></p>
     <div class="nav"><button type="button" class="btn pri" id="go2">التالي: البيانات</button></div>
    </section>
    <section class="stp" data-step="2" hidden>
@@ -358,7 +383,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
    <label>الاسم<input id="oName" name="name" autocomplete="name" required></label>
    <label><span id="phoneLbl">رقم الهاتف</span><input id="oPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="9" required></label>
    <label class="wide">البريد الإلكتروني<small>يوصل عليه تأكيد الطلب والفاتورة</small><input id="oEmail" name="email" type="email" autocomplete="email" required></label>
-   <label id="digiSizeWrap" hidden>مقاس النسخة الرقمية<select id="oSize" name="size"><option value="">اختاروا المقاس</option><option>آيباد</option><option>تابلت سامسونج</option></select></label>
+
   </fieldset>
   <fieldset class="info" id="shipBox"><legend>التوصيل</legend>
    <label class="om">المحافظة<select id="oGov" name="governorate"><option value="">اختاروا المحافظة</option></select></label>
@@ -411,8 +436,8 @@ window.EMAILJS_CONFIG={
 <script>
 {
 const products=[
- {id:'a5',img:'cover',tag:['مطبوعة','t1'],name:'المفكرة المطبوعة A5',price:'15',text:'السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين.'},
- {id:'a6',img:'three-days',tag:['مطبوعة','t1'],name:'المفكرة المطبوعة A6',price:'7.5',text:'نفس أقسام المفكرة بحجم أصغر A6، بنفس الترتيب: ثلاث أيام في صفحة، والجمعة لحالها.'},
+ {id:'a5',img:'cover',tag:['مطبوعة','t1'],name:'المفكرة المطبوعة A5',price:'15',text:'السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين. ويجي معها فاصل.',fasel:1},
+ {id:'a6',img:'three-days',tag:['مطبوعة','t1'],name:'المفكرة المطبوعة A6',price:'7.5',text:'نفس أقسام المفكرة بحجم أصغر A6، بنفس الترتيب: ثلاث أيام في صفحة، والجمعة لحالها. ويجي معها فاصل.',fasel:1},
  {id:'digi',img:'ipad-day',tag:['رقمية','t3'],name:'النسخة الرقمية للتابلت والآيباد',price:'4',text:'ملف PDF بروابط، بمقاس الآيباد أو تابلت سامسونج. صفحة كاملة لكل يوم، وتشتغل في GoodNotes وNotability وSamsung Notes.'},
  {id:'wall',img:'wall',wide:1,tag:['للحائط','t2'],name:'تقويم حائط 2027 A3',price:'3',text:'السنة كاملة في لوحة وحدة: 12 شهر مع الأشهر الهجرية، الأسبوع يبدأ من السبت، ومكان لعنوان سنتكم.'},
  {id:'stk',img:'stickers',tag:['ملصقات','t2'],name:'ورقة ملصقات A5',price:'1.5',text:'ملصقات بألوان المفكرة: يومي، أسبوعي، شهري، مهام اليوم، مذاكرة، اختبار، موعد، ملاحظات وغيرها.'}
@@ -427,13 +452,13 @@ const leftOf=id=>Math.max(0,Math.floor(stOf(id).left||0));
 const maxOf=id=>stOf(id).status==='soldout'?0:hasStock(id)?Math.min(20,leftOf(id)):20;
 const badge=id=>{const s=stOf(id),d=discOf(id);let b='';if(maxOf(id)===0)b+='<span class="st out">نفد</span>';else if(hasStock(id))b+=`<span class="st lim">المتبقي في المخزون: ${leftOf(id)}</span>`;if(d&&maxOf(id)>0)b+=`<span class="st disc">خصم ${d}%</span>`;return b?`<div class="sts">${b}</div>`:''};
 const priceHTML=(id,base)=>{const n=priceOf(id,base);return `<b>${fmt3(n)}</b><span>ر.ع</span>`+(n!==base?`<s>${fmt3(base)} ر.ع</s>`:'')};
-const cardHTML=(id,name,img,base,sub)=>{const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}"><div class="pimg"><img src="img/${img}.jpg" alt="${name}" loading="lazy">${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}</div><div class="pbody"><h3>${name}</h3><div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${sub}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
-const renderCards=()=>{document.getElementById('cards').innerHTML=products.map(p=>cardHTML(p.id,p.name,p.img,+p.price,p.text)).join('')};
+const cardHTML=(id,name,img,base,sub,fasel)=>{const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}"><div class="pimg"><img src="img/${img}.jpg" alt="${name}" loading="lazy">${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}</div><div class="pbody"><h3>${name}</h3>${fasel?'<span class="fasel">يجي معها فاصل</span>':''}<div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${sub}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
+const renderCards=()=>{document.getElementById('cards').innerHTML=products.map(p=>cardHTML(p.id,p.name,p.img,+p.price,p.text,p.fasel)).join('')};
 renderCards();
 
 const items=[['المفكرة المطبوعة','#b8a9d9'],['تقويم حائط 2027 A3','#d9a3ab'],['ورقة ملصقات A5','#a9c3a0']];
 const packs=[{id:'pa5',n:'باقة A5',p:'18',was:'19.5',save:'1.5',img:'cover'},{id:'pa6',n:'باقة A6',p:'11',was:'12',save:'1',img:'three-days'}];
-const renderPacks=()=>{document.getElementById('packlist').innerHTML=packs.map(k=>cardHTML(k.id,k.n,k.img,+k.p,`المفكرة المطبوعة ${k.n.split(' ')[1]} + تقويم حائط A3 + ورقة ملصقات A5، بدل ${k.was} ر.ع لو كل وحدة لحالها.`)).join('')};
+const renderPacks=()=>{document.getElementById('packlist').innerHTML=packs.map(k=>cardHTML(k.id,k.n,k.img,+k.p,`المفكرة المطبوعة ${k.n.split(' ')[1]} (يجي معها فاصل) + تقويم حائط A3 + ورقة ملصقات A5، بدل ${k.was} ر.ع لو كل وحدة لحالها.`,1)).join('')};
 renderPacks();
 
 const parts=[
@@ -447,6 +472,27 @@ const parts=[
  ['آخر المفكرة','رف القراءة، تفريغ الأفكار، رسالة لنفسي تنقرى يوم 31 ديسمبر، وملاحظات.']
 ];
 document.getElementById('parts').innerHTML=parts.map(([h,t])=>`<div class="part"><h3>${h}</h3><p>${t}</p></div>`).join('');
+
+/* الكاروسيل */
+(()=>{const S=[['hero','غلاف المفكرة مع صفحات من داخلها'],['reel-cover','مفكرة 2027 للطباعة وللتابلت'],['three-days','ثلاث أيام في صفحة'],['week-goals','أهدافي هذا الأسبوع'],['month','أول الشهر ودعاؤه'],['ipad-day','النسخة الرقمية للآيباد والتابلت'],['wall','تقويم حائط 2027 A3'],['stickers','ورقة ملصقات A5'],['bookmarks','يجي مع المفكرة فاصل']];
+ const tr=document.getElementById('ctrack'),dots=document.getElementById('cdots');if(!tr)return;
+ tr.innerHTML=S.map(([f,c],i)=>`<figure class="cslide" role="group" aria-label="${i+1} من ${S.length}"><img src="img/${f}.jpg" alt="${c}"${i?' loading="lazy"':''}><figcaption>${c}</figcaption></figure>`).join('');
+ dots.innerHTML=S.map((x,i)=>`<button type="button" aria-label="صورة ${i+1}"></button>`).join('');
+ const db=[...dots.children];let cur=0,timer=null;
+ const goTo=i=>{cur=(i+S.length)%S.length;tr.scrollTo({left:cur*tr.clientWidth});mark()};
+ const mark=()=>db.forEach((b,i)=>b.setAttribute('aria-current',i===cur?'true':'false'));
+ tr.addEventListener('scroll',()=>{const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(i!==cur){cur=i;mark()}},{passive:true});
+ const still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const play=()=>{if(still)return;clearInterval(timer);timer=setInterval(()=>goTo(cur+1),4500)};
+ const stop=()=>{clearInterval(timer);timer=null};
+ document.getElementById('cPrev').onclick=()=>{goTo(cur-1);play()};
+ document.getElementById('cNext').onclick=()=>{goTo(cur+1);play()};
+ db.forEach((b,i)=>b.onclick=()=>{goTo(i);play()});
+ const car=document.getElementById('car');car.addEventListener('mouseenter',stop);car.addEventListener('mouseleave',play);
+ tr.addEventListener('touchstart',stop,{passive:true});tr.addEventListener('touchend',play,{passive:true});
+ tr.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){goTo(cur+1);play()}else if(e.key==='ArrowLeft'){goTo(cur-1);play()}});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():play());
+ mark();play()})();
 
 const pics=[['name','صفحة الاسم'],['niyyat','نيّاتي'],['hisn','الحصن الشامل'],['year','تقويم 2027'],['pixels','خيط السنة'],['goals','ثمان جوانب لحياتي'],['season','موسم الشتاء'],['month','أول الشهر ودعاؤه'],['habits','عادات الفصل'],['jar','مرطبان المزاج'],['self','جلسة مع النفس'],['money','فلوس الفصل'],['week-time','جدول أوقاتي'],['week-goals','أهدافي هذا الأسبوع'],['three-days','ثلاث أيام في صفحة'],['friday','الجمعة بصفحة كاملة'],['doodle','خربشات'],['ipad-month','الشهر في النسخة الرقمية'],['ipad-day','اليوم في النسخة الرقمية']];
 const strip=document.getElementById('strip');
@@ -471,7 +517,7 @@ const OMAN=['عُمان','+968',8];
 const cty=()=>OMAN;
 const setCountry=()=>{const c=cty(),om=c[0]==='عُمان';document.querySelectorAll('#shipBox .om').forEach(x=>x.hidden=!om);
  $('phoneLbl').textContent=`رقم الهاتف (${c[2]} أرقام، ${c[1]})`;$('giftLbl').textContent=`رقم المُهدى له (${c[2]} أرقام، ${c[1]})`;for(const i of['oPhone','oGiftPhone'])$(i).maxLength=c[2]};
-const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}})),...packs.map(k=>({id:k.id,n:k.n,b:+k.p,s:'مفكرة + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}}))];
+const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}})),...packs.map(k=>({id:k.id,n:k.n,b:+k.p,s:'مفكرة مع فاصل + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}}))];
 const qty={};shop.forEach(x=>qty[x.id]=0);
 window.PRODUCT_IDS=shop.map(x=>x.id);
 window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);renderCards();renderPacks();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
@@ -497,7 +543,8 @@ const openCk=o=>{$('ck').hidden=!o;document.body.style.overflow=o?'hidden':'';if
 $('cartBtn').onclick=()=>openCk(true);$('ckClose').onclick=()=>openCk(false);
 $('ck').addEventListener('click',e=>{if(e.target===$('ck'))openCk(false);const b=e.target.closest('[data-back]');if(b)go(+b.dataset.back)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ck').hidden)openCk(false)});
-$('go2').onclick=()=>{if(shop.some(x=>qty[x.id]>0))go(2)};
+$('go2').onclick=()=>{if(!shop.some(x=>qty[x.id]>0))return;if(qty.digi>0&&!radio('size')){$('oErr1').textContent='اختاروا للنسخة الرقمية: تابلت أو آيباد.';return}$('oErr1').textContent='';go(2)};
+document.addEventListener('change',e=>{if(e.target.name==='size')$('oErr1').textContent=''});
 try{const q=JSON.parse(localStorage.getItem('m27qty')||'{}');for(const k in q)if(k in qty)qty[k]=Math.max(0,Math.min(maxOf(k),q[k]|0))}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-id][data-d]');if(!b)return;const id=b.dataset.id;qty[id]=Math.max(0,Math.min(maxOf(id),qty[id]+(+b.dataset.d)));sync()});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-add]');if(!b)return;const id=b.dataset.add;if(qty[id]<maxOf(id)){qty[id]++;sync();toast('انضاف للسلة')}});
@@ -511,7 +558,7 @@ const collect=()=>{
  const C2=cty(),om=C2[0]==='عُمان',re=new RegExp('^\\d{'+C2[2]+'}$');
  if(!re.test(v('oPhone')))err.push('رقم الهاتف لازم يكون '+C2[2]+' أرقام');
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('oEmail')))err.push('اكتبوا بريد إلكتروني صحيح');
- if(digi&&!v('oSize'))err.push('اختاروا مقاس النسخة الرقمية');
+ if(digi&&!radio('size'))err.push('اختاروا للنسخة الرقمية: تابلت أو آيباد');
  if(phys&&om&&!v('oGov'))err.push('اختاروا المحافظة');
  if(phys&&om&&!v('oWil'))err.push('اختاروا الولاية');
  if(phys&&om&&!radio('dest_choice'))err.push('اختاروا التوصيل لمكتب جيناكم أو للموقع');
@@ -521,7 +568,7 @@ const collect=()=>{
  if(!file)err.push('أرفقوا الإيصال');
  if(err.length)return {err};
  const fee=phys?FEE[radio('dest_choice')]:0;
- const L=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${v('oSize')})`:''));
+ const L=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${radio('size')})`:''));
  if(phys)L.push('التوصيل: '+fee+' ر.ع');
  L.push('المجموع: '+$('total').textContent+' ر.ع','','الاسم: '+v('oName'),'الهاتف: '+C2[1]+' '+v('oPhone'),'البريد: '+v('oEmail'));
  if(phys&&om)L.push('المحافظة: '+v('oGov'),'الولاية: '+v('oWil'),'التوصيل إلى: '+(radio('dest_choice')==='مكتب'?'مكتب جيناكم':'الموقع: '+v('oOmAddr')));
@@ -542,11 +589,11 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
   const sig=JSON.stringify(chosen.map(x=>[x.id,qty[x.id]]));let oid='';
   if(window.__pend&&window.__pend.sig===sig)oid=window.__pend.oid;
   else{const lim=chosen.filter(x=>hasStock(x.id)).map(x=>[x.id,qty[x.id],x.n]);
-   try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim)}
+   try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim,{items:chosen.map(x=>({id:x.id,q:qty[x.id],p:Math.round(x.p*1000)/1000})),goods:Math.round(chosen.reduce((t,x)=>t+x.p*qty[x.id],0)*1000)/1000,fee:phys?FEE[radio('dest_choice')]||0:0})}
    catch(x){if(x&&x.message==='stock'){window.reloadProducts&&window.reloadProducts().catch(()=>{});go(1);toast(x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`);btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
   L.unshift('رقم الطلب: '+oid,'');
-  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${v('oSize')})`:'')).join('\n'),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
+  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n'),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
    window.__pend=null;show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
@@ -567,12 +614,19 @@ strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){step(-1);e.preventD
 <script type="module">
 /* Firebase: تفاصيل الدفع (تتعدل من admin.html) ورقم الطلب المتسلسل jd000 */
 window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js');if(!m.isConfigured())return;
- const [{initializeApp},{getFirestore,doc,getDoc,runTransaction}]=await Promise.all([import(m.SDK+'/firebase-app.js'),import(m.SDK+'/firebase-firestore.js')]);
+ const [{initializeApp},{getFirestore,doc,getDoc,runTransaction,setDoc,increment}]=await Promise.all([import(m.SDK+'/firebase-app.js'),import(m.SDK+'/firebase-firestore.js')]);
  const db=getFirestore(initializeApp(m.firebaseConfig));
- window.nextOrderId=async(lim=[])=>{const ref=doc(db,'counters','orders');
+ /* عداد الزوار: مرة وحدة لكل متصفح في اليوم (بتوقيت مسقط) */
+ try{const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat'}).format(new Date());let seen=null;try{seen=localStorage.getItem('m27visit')}catch(e){}
+  if(seen!==day){try{localStorage.setItem('m27visit',day)}catch(e){}
+   for(const id of ['total','d-'+day,'m-'+day.slice(0,7)])setDoc(doc(db,'visits',id),{n:increment(1)},{merge:true}).catch(()=>{})}}catch(e){}
+ window.nextOrderId=async(lim=[],sale=null)=>{const ref=doc(db,'counters','orders');
   const n=await runTransaction(db,async t=>{const s=await t.get(ref);const ups=[];
    for(const [id,q,name] of lim){const r=doc(db,'stock',id);const d=await t.get(r);if(!d.exists())continue;const left=d.data().left;if(left<q){const e=new Error('stock');e.item=name;e.left=left;throw e}ups.push([r,left-q])}
-   const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});for(const [r,v] of ups)t.update(r,{left:v});return cur});
+   const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});for(const [r,v] of ups)t.update(r,{left:v});
+   /* سجل مبيعات صغير بدون بيانات العميل، المسؤولة بس تقرأه */
+   if(sale)t.set(doc(db,'orders','jd'+String(cur).padStart(3,'0')),{n:cur,items:sale.items,goods:sale.goods,fee:sale.fee,date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat'}).format(new Date())});
+   return cur});
   return 'jd'+String(n).padStart(3,'0')};
  window.reloadProducts=async()=>{const p=await getDoc(doc(db,'settings','products'));const it=p.exists()?(p.data().items||{}):{};
   await Promise.all((window.PRODUCT_IDS||[]).map(async k=>{const s=await getDoc(doc(db,'stock',k));if(s.exists()&&typeof s.data().left==='number')it[k]={...(it[k]||{}),left:s.data().left}}));
