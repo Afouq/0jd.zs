@@ -7,6 +7,15 @@ service cloud.firestore {
       allow write: if request.auth != null
                    && request.auth.token.email == "janakhalifash@gmail.com";
     }
+    // عداد أرقام الطلبات (jd000، jd001 ...): يزيد واحد بس كل مرة
+    match /counters/orders {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['next'])
+                    && request.resource.data.next == 1;
+      allow update: if request.resource.data.keys().hasOnly(['next'])
+                    && request.resource.data.next == resource.data.next + 1;
+      allow delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
