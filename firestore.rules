@@ -10,7 +10,7 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
-    // المنتجات (متوفر، نفذ، كمية محدودة، خصم): الكل يقرأ، والمسؤولة بس تعدل
+    // المنتجات (متوفر، نفد، كمية محدودة، خصم): الكل يقرأ، والمسؤولة بس تعدل
     match /settings/products {
       allow read: if true;
       allow write: if isAdmin();
