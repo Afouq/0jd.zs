@@ -38,11 +38,8 @@
 الاسم: {{name}}
 الهاتف: {{phone}}
 البريد: {{email}}
-الدولة: {{country}}
 المحافظة: {{governorate}}
 الولاية: {{wilayat}}
-المدينة: {{city}}
-العنوان: {{address}}
 التوصيل إلى: {{delivery}}
 هدية: {{gift}}
 رقم المُهدى له: {{gift_phone}}
