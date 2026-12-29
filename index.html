@@ -101,6 +101,8 @@ fieldset{border:1px solid var(--line);border-radius:20px;background:var(--bg);pa
 legend{font-weight:700;color:var(--purple);padding:0 8px}
 .qrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .qrow:last-child{border-bottom:0}
+.qrow>span{flex:1}.qrow>b{color:var(--teal)}
+.editcart{margin-top:10px}
 .qrow .qn{flex:1}.qrow .qn small{display:block;color:var(--soft);font-size:14px}
 .stepper{display:flex;align-items:center;border:1.5px solid var(--lav2);border-radius:24px;background:var(--paper)}
 .stepper button{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--purple);cursor:pointer;border-radius:50%}
@@ -384,14 +386,13 @@ const setCountry=()=>{const c=cty(),om=c[0]==='عُمان';document.querySelecto
  $('phoneLbl').textContent=`رقم الهاتف (${c[2]} أرقام، ${c[1]})`;$('giftLbl').textContent=`رقم المُهدى له (${c[2]} أرقام، ${c[1]})`;for(const i of['oPhone','oGiftPhone'])$(i).maxLength=c[2]};
 const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}})),...packs.map(k=>({id:k.id,n:k.n,b:+k.p,s:'مفكرة + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}}))];
 const qty={};shop.forEach(x=>qty[x.id]=0);
-const renderQty=()=>{$('qtyList').innerHTML=shop.map(x=>`<div class="qrow${maxOf(x.id)===0?' gone':''}"><div class="qn">${x.n}<small>${fmt3(x.p)} ر.ع${x.p!==x.b?' (بدل '+fmt3(x.b)+')':''}${x.s?' · '+x.s:''}</small>${badge(x.id)}</div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output id="q-${x.id}">0</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}">+</button></div></div>`).join('')};
-renderQty();
+const renderQty=()=>{const inC=shop.filter(x=>qty[x.id]>0);$('qtyList').innerHTML=inC.length?inC.map(x=>`<div class="qrow"><span>${x.n} × ${qty[x.id]}</span><b>${fmt3(x.p*qty[x.id])} ر.ع</b></div>`).join('')+'<button type="button" class="btn sec editcart" id="editCart">عدّل السلة</button>':'<p class="empty">السلة فاضية. <a href="#products">اختاروا من المنتجات</a></p>'};
 window.PRODUCT_IDS=shop.map(x=>x.id);
-window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);renderCards();renderPacks();renderQty();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
+window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);renderCards();renderPacks();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
 const fmt=n=>String(Math.round(n*1000)/1000);
 const FEE={'مكتب':1,'الموقع':2};
 const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
-const sync=()=>{shop.forEach(x=>{$('q-'+x.id).textContent=qty[x.id];const pl=document.querySelector(`button[data-id="${x.id}"][data-d="1"]`);if(pl)pl.disabled=qty[x.id]>=maxOf(x.id)});
+const sync=()=>{renderQty();
  const digi=qty.digi>0,phys=shop.some(x=>x.id!=='digi'&&qty[x.id]>0),om=true,dc=radio('dest_choice'),fee=phys?(FEE[dc]||0):0;
  $('total').textContent=fmt(shop.reduce((t,x)=>t+x.p*qty[x.id],0)+fee);
  $('feeNote').textContent=!phys?'':fee?`شامل التوصيل ${fee} ر.ع`:'بدون التوصيل';
@@ -405,7 +406,7 @@ const sync=()=>{shop.forEach(x=>{$('q-'+x.id).textContent=qty[x.id];const pl=doc
  try{localStorage.setItem('m27qty',JSON.stringify(qty))}catch(e){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)};
 const openCart=o=>{$('drawer').hidden=!o;$('ovl').hidden=!o;if(o)$('cartClose').focus();else $('cartBtn').focus()};
-$('cartBtn').onclick=()=>openCart(true);$('cartClose').onclick=()=>openCart(false);$('ovl').onclick=()=>openCart(false);
+$('cartBtn').onclick=()=>openCart(true);document.addEventListener('click',e=>{if(e.target.closest('#editCart'))openCart(true)});$('cartClose').onclick=()=>openCart(false);$('ovl').onclick=()=>openCart(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)openCart(false)});
 $('toOrder').onclick=()=>{$('drawer').hidden=true;$('ovl').hidden=true;$('oDone').hidden=true;$('orderForm').hidden=false};
 try{const q=JSON.parse(localStorage.getItem('m27qty')||'{}');for(const k in q)if(k in qty)qty[k]=Math.max(0,Math.min(maxOf(k),q[k]|0))}catch(e){}
