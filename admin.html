@@ -218,7 +218,7 @@ else {
     const snaps = await Promise.all(ids.map(id => getDoc(doc(db, "visits", id)).catch(() => null)));
     snaps.forEach((s, i) => { $(out[i]).textContent = s && s.exists() ? (s.data().n || 0) : 0; });
   };
-  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", fsl: "فاصل", bqp: "مذكرة سورة البقرة المطبوعة A5", bqd: "مذكرة سورة البقرة الرقمية", adkp: "مذكرة الأذكار المطبوعة A5", adkd: "مذكرة الأذكار الإلكترونية", rmp: "مفكرة رمضان المطبوعة A5", rmd: "مفكرة رمضان الرقمية", utp: "مفكرتي الدراسية لطلاب UTAS - ربيع 2027 المطبوعة A5", utd: "مفكرتي الدراسية لطلاب UTAS - ربيع 2027 الرقمية", utw: "تقويم حائط UTAS - ربيع 2027 A3", uts: "ستكرز الدراسة UTAS A5 (ورقتين)", sqp: "مفكرتي الدراسية لطلاب جامعة السلطان قابوس - ربيع 2027 المطبوعة A5", sqd: "مفكرتي الدراسية لطلاب جامعة السلطان قابوس - ربيع 2027 الرقمية", sqw: "تقويم حائط جامعة السلطان قابوس - ربيع 2027 A3", sqs: "ستكرز الدراسة جامعة السلطان قابوس A5 (ورقتين)", pa5: "باقة A5", pa6: "باقة A6", pkp: "باقة سورة البقرة والأذكار المطبوعة A5", pkd: "باقة سورة البقرة والأذكار الإلكترونية" };
+  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", fsl: "فاصل", bqp: "مذكرة سورة البقرة المطبوعة A5", bqd: "مذكرة سورة البقرة الرقمية", adkp: "مذكرة الأذكار المطبوعة A5", adkd: "مذكرة الأذكار الإلكترونية", rmp: "مفكرة رمضان المطبوعة A5", rmd: "مفكرة رمضان الرقمية", utp: "مفكرتي الدراسية لطلاب UTAS - ربيع 2027 المطبوعة A5", utd: "مفكرتي الدراسية لطلاب UTAS - ربيع 2027 الرقمية", utw: "تقويم حائط UTAS - ربيع 2027 A3", uts: "ستكرز الدراسة UTAS A5 (ورقتين)", sqp: "مفكرتي الدراسية لطلاب جامعة السلطان قابوس - ربيع 2027 المطبوعة A5", sqd: "مفكرتي الدراسية لطلاب جامعة السلطان قابوس - ربيع 2027 الرقمية", sqw: "تقويم حائط جامعة السلطان قابوس - ربيع 2027 A3", sqs: "ستكرز الدراسة جامعة السلطان قابوس A5 (ورقتين)", pa5: "باقة A5", pa6: "باقة A6", pkp: "باقة سورة البقرة والأذكار المطبوعة A5", utk: "باقة المفكرة الدراسية UTAS", sqk: "باقة المفكرة الدراسية جامعة السلطان قابوس", pkd: "باقة سورة البقرة والأذكار الإلكترونية" };
   const r3 = n => String(Math.round(n * 1000) / 1000);
   const TRK = [["r", "استلمنا الطلب"], ["p", "انطبع الطلب"], ["g", "انرسلت النسخة الرقمية"], ["s", "انشحن الطلب"], ["d", "وصل الطلب"]];
   const aref = doc(db, "settings", "announce");
@@ -337,7 +337,7 @@ else {
       r.append(a, b, del); L.append(r); } };
   $("kNew").onclick = () => { $("kCode").value = ""; $("kPct").value = ""; $("kType").value = "pct"; $("kPlus").value = 0.5; $("kMax").value = ""; kType(); $("kLeft").value = 10; $("kOn").checked = true; $("kMsg").textContent = ""; $("kCode").focus(); };
   onAdmin((user, admin) => { $("codeBox").hidden = !admin; if (admin) { loadCode(); loadCodes(); } });
-  const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, fsl: 0.2, bqp: 6, bqd: 3, adkp: 6, adkd: 3, rmp: 5, rmd: 2.5, utp: 5, utd: 2, utw: 2, uts: 1.5, sqp: 5, sqd: 2, sqw: 2, sqs: 1.5, pa5: 11.5, pa6: 10, pkp: 10, pkd: 4 };
+  const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, fsl: 0.2, bqp: 6, bqd: 3, adkp: 6, adkd: 3, rmp: 5, rmd: 2.5, utp: 5, utd: 2, utw: 2, uts: 1.5, sqp: 5, sqd: 2, sqw: 2, sqs: 1.5, pa5: 11.5, pa6: 10, pkp: 10, pkd: 4, utk: 7.5, sqk: 7.5 };
   const BULK = { bqp: { over: 12, price: 5 }, adkp: { over: 12, price: 0 } };
   const renderManual = () => { $("mQty").innerHTML = ""; for (const id of Object.keys(NAMES)) { const l = document.createElement("label"); l.append(NAMES[id]); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); $("mQty").append(l); } };
   renderManual();
@@ -384,7 +384,9 @@ else {
     pa5: { name: "باقة A5", price: 11.5, text: "", pack: 1 },
     pa6: { name: "باقة A6", price: 10, text: "", pack: 1 },
     pkp: { name: "باقة مذكرة حفظ سورة البقرة ومذكرة الأذكار المطبوعة A5", price: 10, text: "", pack: 1 },
-    pkd: { name: "باقة مذكرة حفظ سورة البقرة ومذكرة الأذكار الإلكترونية", price: 4, text: "", pack: 1 }
+    pkd: { name: "باقة مذكرة حفظ سورة البقرة ومذكرة الأذكار الإلكترونية", price: 4, text: "", pack: 1 },
+    utk: { name: "باقة مفكرتي الدراسية لطلاب UTAS - ربيع 2027", price: 7.5, text: "المفكرة الدراسية المطبوعة A5 (يجي معها فاصل) + تقويم حائط A3 + ستكرز الدراسة (ورقتين)", pack: 1 },
+    sqk: { name: "باقة مفكرتي الدراسية لطلاب جامعة السلطان قابوس - ربيع 2027", price: 7.5, text: "المفكرة الدراسية المطبوعة A5 (يجي معها فاصل) + تقويم حائط A3 + ستكرز الدراسة (ورقتين)", pack: 1 }
   };
   const IMGS = [["cover","غلاف المفكرة"],["bq-cover","غلاف مذكرة سورة البقرة"],["bq-day","صفحة يوم من مذكرة سورة البقرة"],["bq-plan","جدول خطة سورة البقرة"],["adk-cover","غلاف مذكرة الأذكار"],["adk-day","صفحة يوم من مذكرة الأذكار"],["rm-cover","غلاف مفكرة رمضان"],["rm-day","صفحة يوم من مفكرة رمضان"],["ut-cover","غلاف مفكرة UTAS"],["sq-cover","غلاف مفكرة جامعة السلطان قابوس"],["three-days","ثلاث أيام في صفحة"],["ipad-day","النسخة الرقمية"],["wall","تقويم الحائط"],["stickers","الملصقات"],["bookmarks","الفواصل"],["hero","المفكرة مع صفحاتها"],["month","صفحة الشهر"],["week-goals","أهداف الأسبوع"],["year","تقويم السنة"]];
   const pref = doc(db, "settings", "products");
