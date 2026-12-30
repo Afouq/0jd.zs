@@ -159,7 +159,7 @@ else {
     const snaps = await Promise.all(ids.map(id => getDoc(doc(db, "visits", id)).catch(() => null)));
     snaps.forEach((s, i) => { $(out[i]).textContent = s && s.exists() ? (s.data().n || 0) : 0; });
   };
-  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", pa5: "باقة A5", pa6: "باقة A6" };
+  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", bqp: "مذكرة سورة البقرة المطبوعة", bqd: "مذكرة سورة البقرة الرقمية", pa5: "باقة A5", pa6: "باقة A6" };
   const r3 = n => String(Math.round(n * 1000) / 1000);
   /* التكلفة: مخفية عن العملاء، المسؤولة بس تقرأها */
   const cref = doc(db, "private", "costs");
@@ -205,7 +205,8 @@ else {
     catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   });
   onAuthStateChanged(auth, user => { const admin = user && user.email === ADMIN_EMAIL; $("codeBox").hidden = !admin; if (admin) loadCode(); });
-  const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, pa5: 11.5, pa6: 10 };
+  const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, bqp: 6, bqd: 3, pa5: 11.5, pa6: 10 };
+  const BULK = { bqp: { over: 12, price: 5 } };
   const renderManual = () => { $("mQty").innerHTML = ""; for (const id of Object.keys(NAMES)) { const l = document.createElement("label"); l.append(NAMES[id]); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); $("mQty").append(l); } };
   renderManual();
   $("mDate").value = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date());
@@ -219,7 +220,7 @@ else {
       if ((await getDoc(doc(db, "orders", id))).exists()) return say("هذا الطلب محسوب من قبل.");
       const ps = await getDoc(doc(db, "settings", "products")); const it = ps.exists() ? (ps.data().items || {}) : {};
       const items = []; let goods = 0;
-      for (const k of Object.keys(NAMES)) { const q = Math.floor(+$("q-" + k).value || 0); if (q > 0) { const d = Math.round(+((it[k] || {}).discount) || 0); const p = Math.round(BASE[k] * (100 - (d > 0 && d < 100 ? d : 0)) * 10) / 1000; items.push({ id: k, q, p }); goods += p * q; } }
+      for (const k of Object.keys(NAMES)) { const q = Math.floor(+$("q-" + k).value || 0); if (q > 0) { const d = Math.round(+((it[k] || {}).discount) || 0); const bk = BULK[k], base = bk && bk.price > 0 && q > bk.over ? bk.price : BASE[k]; const p = Math.round(base * (100 - (d > 0 && d < 100 ? d : 0)) * 10) / 1000; items.push({ id: k, q, p }); goods += p * q; } }
       if (!items.length) return say("اكتبي كمية منتج واحد على الأقل.");
       await setDoc(doc(db, "orders", id), { n, items, goods: Math.round(goods * 1000) / 1000, fee: +$("mFee").value, date, manual: true });
       say("انضاف الطلب " + id + ".", true); Object.keys(NAMES).forEach(k => $("q-" + k).value = ""); $("mId").value = ""; loadSales();
@@ -233,10 +234,12 @@ else {
     digi: { name: "النسخة الرقمية للتابلت والآيباد", price: 2.5, text: "ملف PDF بروابط، بمقاس الآيباد أو تابلت سامسونج. صفحة كاملة لكل يوم، وتشتغل في GoodNotes وNotability وSamsung Notes." },
     wall: { name: "تقويم حائط 2027 A3", price: 3, text: "السنة كاملة في لوحة وحدة: 12 شهر مع الأشهر الهجرية، الأسبوع يبدأ من السبت، ومكان لعنوان سنتكم." },
     stk: { name: "ورقة ملصقات A5", price: 1.5, text: "ملصقات بألوان المفكرة: يومي، أسبوعي، شهري، مهام اليوم، مذاكرة، اختبار، موعد، ملاحظات وغيرها." },
+    bqp: { name: "مذكرة حفظ سورة البقرة المطبوعة", price: 6, bulk: 1, text: "خطة 15 أسبوع لحفظ سورة البقرة كاملة. من الأحد للخميس صفحة حفظ لكل يوم، فيها الآيات مكتوبة، وتفسيرها، وخارطة ذهنية، وتكرار الآيات مع كل صلاة. والجمعة والسبت للمراجعة والتثبيت." },
+    bqd: { name: "مذكرة حفظ سورة البقرة الرقمية", price: 3, text: "نفس مذكرة حفظ سورة البقرة ملف PDF، تكتبون عليه في التابلت أو الآيباد. خطة 15 أسبوع بصفحة حفظ لكل يوم، وأيام للمراجعة والتثبيت." },
     pa5: { name: "باقة A5", price: 11.5, text: "", pack: 1 },
     pa6: { name: "باقة A6", price: 10, text: "", pack: 1 }
   };
-  const IMGS = [["cover","غلاف المفكرة"],["three-days","ثلاث أيام في صفحة"],["ipad-day","النسخة الرقمية"],["wall","تقويم الحائط"],["stickers","الملصقات"],["bookmarks","الفواصل"],["hero","المفكرة مع صفحاتها"],["month","صفحة الشهر"],["week-goals","أهداف الأسبوع"],["year","تقويم السنة"]];
+  const IMGS = [["cover","غلاف المفكرة"],["bq-cover","غلاف مذكرة سورة البقرة"],["bq-day","صفحة يوم من مذكرة سورة البقرة"],["bq-plan","جدول خطة سورة البقرة"],["three-days","ثلاث أيام في صفحة"],["ipad-day","النسخة الرقمية"],["wall","تقويم الحائط"],["stickers","الملصقات"],["bookmarks","الفواصل"],["hero","المفكرة مع صفحاتها"],["month","صفحة الشهر"],["week-goals","أهداف الأسبوع"],["year","تقويم السنة"]];
   const pref = doc(db, "settings", "products");
   let ROWS = [];
   const rowHTML = (id, x, custom) => `<div class="prow" id="row-${id}" data-id="${id}"${custom ? ' data-custom="1"' : ""}>
@@ -246,6 +249,7 @@ else {
     <label>التكلفة ر.ع<input id="c-${id}" type="number" min="0" max="999" step="0.001" inputmode="decimal"></label>
     <label class="w4">الوصف${x.pack ? " (لو خليتيه فاضي يطلع الوصف التلقائي)" : ""}<textarea id="x-${id}" maxlength="300" rows="2"></textarea></label>
     ${custom ? `<label class="w2">الصورة<select id="i-${id}">${IMGS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label>` : ""}
+    ${x.bulk ? `<label>سعر الكميات ر.ع<input id="bp-${id}" type="number" min="0" max="999" step="0.001" inputmode="decimal"></label><label>للكميات الأكثر من<input id="bo-${id}" type="number" min="1" max="19" inputmode="numeric"></label>` : ""}
     <label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفد</option></select></label>
     <label>المخزون<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label>
     <label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label>
@@ -259,6 +263,7 @@ else {
     $("s-" + id).value = o.status === "soldout" ? "soldout" : "available"; $("d-" + id).value = o.discount || "";
     $("b-" + id).checked = !!o.best; $("h-" + id).checked = !!o.hidden; $("l-" + id).value = left ?? "";
     if ($("i-" + id)) $("i-" + id).value = o.img || "cover";
+    if ($("bp-" + id)) { $("bp-" + id).value = typeof o.bulkPrice === "number" ? o.bulkPrice : (BULK[id] || {}).price ?? ""; $("bo-" + id).value = o.bulkOver || (BULK[id] || {}).over || ""; }
     const t = () => { $("t-" + id).textContent = $("n-" + id).value || "منتج جديد"; $("row-" + id).classList.toggle("off", $("h-" + id).checked); };
     $("n-" + id).oninput = t; $("h-" + id).onchange = t; t();
   };
@@ -271,7 +276,8 @@ else {
   let catalog = null;
   const loadCatalog = async () => {
     const s = await getDoc(pref); const it = s.exists() ? (s.data().items || {}) : {};
-    for (const id of Object.keys(DEF)) { const o = it[id] || {}; NAMES[id] = o.name || DEF[id].name; BASE[id] = typeof o.price === "number" ? o.price : DEF[id].price; }
+    for (const id of Object.keys(DEF)) { const o = it[id] || {}; NAMES[id] = o.name || DEF[id].name; BASE[id] = typeof o.price === "number" ? o.price : DEF[id].price;
+      if (BULK[id] && "bulkPrice" in o) BULK[id] = { over: o.bulkOver || BULK[id].over, price: +o.bulkPrice || 0 }; }
     for (const [id, o] of Object.entries(it)) if (o && o.custom) { NAMES[id] = o.name || id; BASE[id] = +o.price || 0; }
     renderManual(); catalog = it; return it;
   };
@@ -298,6 +304,10 @@ else {
       if (custom || name !== DEF[id].name) o.name = name;
       if (custom || (text && text !== DEF[id].text)) o.text = text;
       if (custom) { o.custom = true; o.img = $("i-" + id).value; }
+      if ($("bp-" + id)) { const bp = Math.round(+$("bp-" + id).value * 1000) / 1000, bo = Math.floor(+$("bo-" + id).value || 0);
+        if ($("bp-" + id).value.trim() !== "" && !(bp >= 0 && bp < 1000)) return bad("سعر الكميات لـ " + label + " لازم يكون رقم (0 يوقفه).");
+        if (bp > 0 && !(bo >= 1 && bo <= 19)) return bad("عدد الكميات لـ " + label + " لازم يكون من 1 لين 19، لأن أكثر شي ينطلب 20 من المنتج.");
+        o.bulkPrice = $("bp-" + id).value.trim() === "" ? 0 : bp; if (bo) o.bulkOver = bo; }
       items[id] = o; costs[id] = craw === "" ? 0 : Math.round(cv * 1000) / 1000;
       if (lraw !== "") stock[id] = Math.max(0, Math.min(999, Math.floor(+lraw || 0)));
     }
