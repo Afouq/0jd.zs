@@ -17,6 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Tajawal",system-ui,sans-serif}
 header{background:var(--teal);color:var(--peach);padding:14px 20px;display:flex;align-items:center;gap:12px}
 header img{width:44px;height:44px;border-radius:50%}
+header .home{margin-inline-start:auto;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:19px;background:var(--peach);color:var(--teal);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
 h1{font-family:"Aref Ruqaa",serif;font-size:28px;margin:0}
 main{max-width:620px;margin:28px auto;padding:0 16px}
 .box{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:14px}
@@ -46,7 +47,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
 .chk{display:flex!important;align-items:center;gap:6px;min-height:46px}.chk input{width:20px;min-height:0;height:20px}
 @media(max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow .w2,.prow .w4{grid-column:1/-1}}
 @media(max-width:600px){
- body{font-size:15px;line-height:1.6}header{padding:10px 14px}header img{width:36px;height:36px}h1{font-size:22px}
+ body{font-size:15px;line-height:1.6}header{padding:10px 14px;gap:8px}header img{width:36px;height:36px}h1{font-size:20px}header .home{min-height:34px;padding:0 10px;font-size:13px}
  main{margin:14px auto;padding:0 10px}.box{padding:14px;gap:10px;border-radius:16px}main>.box+.box{margin-top:12px}
  h2{font-size:18px}.box h3{font-size:15px;margin:8px 0 4px}.note{font-size:13px;margin:0}
  .vis{gap:6px}.vis div{padding:6px 4px;border-radius:10px}.vis small{font-size:12px}.vis b{font-size:19px;line-height:1.3}
@@ -57,7 +58,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
 </style>
 </head>
 <body>
-<header><img src="img/logo.png" alt="شعار jana dz shop"><h1>صفحة المسؤولين</h1></header>
+<header><img src="img/logo.png" alt="شعار jana dz shop"><h1>صفحة المسؤولين</h1><a class="home" href="./">العودة إلى الرئيسية</a></header>
 <main>
  <p class="msg bad" id="cfgMsg" hidden>إعدادات Firebase لسه ما انضافت في firebase-config.js.</p>
 
