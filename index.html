@@ -506,6 +506,7 @@ window.EMAILJS_CONFIG={
  publicKey:'FoGWs9T7P7doH2dmC',
  serviceId:'ojdzs',
  templateId:'template_51316yw',
+ orderTo:'utasjana@gmail.com', /* الإيميل اللي توصله الطلبات دايماً */
  attachReceipt:false /* خلوها true بس إذا خطتكم في EmailJS تسمح بالمرفقات */
 };
 </script>
@@ -728,7 +729,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
    catch(x){if(x&&x.message==='code'){CODE=null;$('codeMsg').textContent='الكود خلص قبل ما ينرسل طلبكم، فشلناه من الطلب.';$('codeMsg').className='cmsg bad';sync();go(1);toast('الكود خلص، راجعوا المجموع.');btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';return}if(x&&x.message==='stock'){window.reloadProducts&&window.reloadProducts().catch(()=>{});go(1);toast(x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`);btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
   L.unshift('رقم الطلب: '+oid,'');if(/^jd\d{3,}$/.test(oid))L.push('','تتبعوا طلبكم برقم '+oid+' من «تتبع الطلب» في الموقع.');
-  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift+(gift==='نعم'&&v('oGiftMsg')?'\nرسالة مع الهدية: '+v('oGiftMsg'):''),gift_message:gift==='نعم'?v('oGiftMsg')||'—':'—',gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
+  const params={to_email:[C.orderTo,...(window.NOTIFY||[])].filter((e,i,a)=>e&&a.indexOf(e)===i).join(', '),order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift+(gift==='نعم'&&v('oGiftMsg')?'\nرسالة مع الهدية: '+v('oGiftMsg'):''),gift_message:gift==='نعم'?v('oGiftMsg')||'—':'—',gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
    window.__pend=null;CODE=null;$('codeMsg').textContent='';show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد. وتقدرون تتبعون طلبكم برقمه من «تتبع الطلب» في الموقع.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
@@ -782,6 +783,7 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
   await Promise.all([...new Set([...(window.PRODUCT_IDS||[]),...Object.keys(it)])].map(async k=>{const s=await getDoc(doc(db,'stock',k));if(s.exists()&&typeof s.data().left==='number')it[k]={...(it[k]||{}),left:s.data().left}}));
   if(window.applyProducts)window.applyProducts(it)};
  window.reloadProducts().catch(()=>{});
+ getDoc(doc(db,'settings','notify')).then(n=>{if(n.exists()&&Array.isArray(n.data().emails))window.NOTIFY=n.data().emails.filter(e=>typeof e==='string'&&/^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(e)).slice(0,10)}).catch(()=>{});
  window.getTrack=async id=>{const d=await getDoc(doc(db,'track',id));return d.exists()?d.data():null};
  getDoc(doc(db,'settings','announce')).then(a=>{if(window.showAnn&&a.exists())window.showAnn(a.data())}).catch(()=>{});
  const s=await getDoc(doc(db,'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);

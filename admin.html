@@ -87,10 +87,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
  </form>
 
  <section class="box" id="visBox" hidden>
-  <h2>الزوار والمبيعات</h2>
-  <h3>عدد الزوار</h3>
-  <p class="note">كل متصفح ينحسب مرة وحدة في اليوم، بتوقيت مسقط.</p>
-  <div class="vis"><div><small>اليوم</small><b id="vToday">0</b></div><div><small>هذا الشهر</small><b id="vMonth">0</b></div><div><small>من البداية</small><b id="vTotal">0</b></div></div>
+  <h2>المبيعات</h2>
   <h3>الطلبات</h3>
   <div class="vis"><div><small>اليوم</small><b id="oToday">0</b></div><div><small>هذا الشهر</small><b id="oMonth">0</b></div><div><small>من البداية</small><b id="oTotal">0</b></div></div>
   <h3>المبيعات (ر.ع)</h3>
@@ -116,7 +113,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
 
  <form class="box" id="admBox" hidden>
   <h2>المسؤولين</h2>
-  <p class="note">اللي تضيفينه هنا يقدر يدخل صفحة المسؤولين ويسوي كل شي فيها، إلا تعديل هالقائمة، وهذي لش بس. إيميلش ثابت وما ينشال. المسؤول الجديد يفتح صفحة المسؤولين ويضغط «أول مرة؟ سوّ كلمة مرور»، ويأكد إيميله من الرابط اللي يوصله.</p>
+  <p class="note">اللي تضيفينه هنا يقدر يدخل صفحة المسؤولين ويسوي كل شي فيها، إلا تعديل هالقائمة، وهذي لش بس. إيميلش ثابت وما ينشال. المسؤول الجديد يفتح صفحة المسؤولين ويضغط «أول مرة؟ سوّ كلمة مرور»، ويأكد إيميله من الرابط اللي يوصله. «توصله الطلبات» يخلي إيميل كل طلب جديد يوصله بعد، وهالإيميلات تنقرى من كود الموقع، يعني اللي يعرف يفتح الكود يقدر يشوفها.</p>
   <div id="admList" class="units"></div>
   <div class="mrow"><label>إيميل مسؤول جديد<input id="admNew" type="email" dir="ltr" autocomplete="off"></label></div>
   <button type="submit">إضافة</button>
@@ -145,6 +142,12 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   <div class="row"><button type="button" class="sec" id="addProd">+ إضافة منتج</button><button type="submit">حفظ المنتجات</button></div>
   <p class="msg" id="prMsg"></p>
  </form>
+ <section class="box" id="visitBox" hidden>
+  <h2>الزوار</h2>
+  <p class="note">كل متصفح ينحسب مرة وحدة في اليوم، بتوقيت مسقط.</p>
+  <div class="vis"><div><small>اليوم</small><b id="vToday">0</b></div><div><small>هذا الشهر</small><b id="vMonth">0</b></div><div><small>من البداية</small><b id="vTotal">0</b></div></div>
+  <button type="button" class="sec" id="vRefresh2">تحديث</button>
+ </section>
 </main>
 <script type="module">
 import { firebaseConfig, ADMIN_EMAIL, isConfigured, SDK } from "./firebase-config.js";
@@ -213,17 +216,23 @@ else {
   const r3 = n => String(Math.round(n * 1000) / 1000);
   const TRK = [["r", "استلمنا الطلب"], ["p", "انطبع الطلب"], ["g", "انرسلت النسخة الرقمية"], ["s", "انشحن الطلب"], ["d", "وصل الطلب"]];
   const aref = doc(db, "settings", "announce");
-  let ADM = [];
+  let ADM = [], NOTI = []; const nRef = doc(db, "settings", "notify");
   const sayA = (t, ok) => { $("admMsg").textContent = t; $("admMsg").className = "msg " + (ok ? "ok" : "bad"); };
   const drawAdm = () => { const L = $("admList"); L.innerHTML = "";
     const row = (e, fixed) => { const r = document.createElement("div"); const a = document.createElement("span"); a.textContent = e; a.dir = "ltr"; r.append(a);
-      if (fixed) { const b = document.createElement("b"); b.textContent = "صاحبة المتجر"; r.append(b); }
-      else { const x = document.createElement("button"); x.type = "button"; x.className = "sec del"; x.textContent = "شيليه"; x.onclick = () => saveAdm(ADM.filter(y => y !== e), "انشال " + e + "."); r.append(x); }
+      if (fixed) { const b = document.createElement("b"); b.textContent = "صاحبة المتجر · توصلها الطلبات دايماً"; r.append(b); }
+      else { const c = document.createElement("label"); c.className = "chk"; const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = NOTI.includes(e);
+        cb.onchange = () => saveAdm(ADM, cb.checked ? "بيوصل " + e + " إيميل كل طلب جديد." : "ما بيوصل " + e + " إيميل الطلبات.", cb.checked ? [...NOTI, e] : NOTI.filter(y => y !== e));
+        c.append(cb, " توصله الطلبات"); r.append(c);
+        const x = document.createElement("button"); x.type = "button"; x.className = "sec del"; x.textContent = "شيليه"; x.onclick = () => saveAdm(ADM.filter(y => y !== e), "انشال " + e + ".", NOTI.filter(y => y !== e)); r.append(x); }
       L.append(r); };
     row(OWNER, true); ADM.forEach(e => row(e, false)); };
-  const saveAdm = async (list, okMsg) => { try { await setDoc(aListRef, { emails: list }); ADM = list; drawAdm(); sayA(okMsg, true); } catch { sayA("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } };
+  const saveAdm = async (list, okMsg, noti = NOTI) => { noti = noti.filter(y => list.includes(y));
+    try { const b = writeBatch(db); b.set(aListRef, { emails: list }); b.set(nRef, { emails: noti }); await b.commit(); ADM = list; NOTI = noti; drawAdm(); sayA(okMsg, true); }
+    catch { drawAdm(); sayA("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } };
   onAdmin(async user => { const owner = !!user && (user.email || "").toLowerCase() === OWNER; $("admBox").hidden = !owner; if (!owner) return;
-    try { const d = await getDoc(aListRef); ADM = d.exists() && Array.isArray(d.data().emails) ? d.data().emails : []; } catch { ADM = []; } drawAdm(); });
+    try { const d = await getDoc(aListRef); ADM = d.exists() && Array.isArray(d.data().emails) ? d.data().emails : []; } catch { ADM = []; }
+    try { const n = await getDoc(nRef); NOTI = n.exists() && Array.isArray(n.data().emails) ? n.data().emails : []; } catch { NOTI = []; } drawAdm(); });
   $("admBox").addEventListener("submit", e => { e.preventDefault(); const v = $("admNew").value.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return sayA("اكتبي إيميل صحيح.");
     if (v === OWNER || ADM.includes(v)) return sayA("هذا الإيميل موجود في القائمة.");
@@ -271,6 +280,7 @@ else {
     for (const id in NAMES) { const row = document.createElement("div"); const a = document.createElement("span"); a.textContent = NAMES[id]; const b = document.createElement("b"); b.textContent = `باع ${units[id] || 0} · مبيعات ${r3(rev[id] || 0)} · ربح ${r3(prof[id] || 0)} ر.ع`; row.append(a, b); $("unitRows").append(row); }
   };
   $("vRefresh").onclick = () => { loadVisits(); loadSales(); };
+  $("vRefresh2").onclick = () => loadVisits();
   const normCode = c => String(c || "").trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g, "").toLowerCase();
   const loadCode = async () => { const c = normCode($("kCode").value); if (!c) return; try { const d = await getDoc(doc(db, "codes", c)); if (d.exists()) { const x = d.data(); $("kPct").value = x.pct ?? ""; $("kLeft").value = x.left ?? 0; $("kOn").checked = !!x.active; $("kMsg").textContent = "الكود محفوظ. الاستخدامات الباقية: " + (x.left ?? 0); $("kMsg").className = "msg ok"; } else { $("kMsg").textContent = "الكود ليس محفوظ لين الحين. اكتبي النسبة واحفظيه."; $("kMsg").className = "msg"; } } catch { $("kMsg").textContent = "ما قدرت أقرأ الكود. تأكدي إنش نشرتي قواعد Firestore الجديدة."; $("kMsg").className = "msg bad"; } };
   $("kCode").addEventListener("change", loadCode);
@@ -305,7 +315,7 @@ else {
       say("انضاف الطلب " + id + ".", true); Object.keys(NAMES).forEach(k => $("q-" + k).value = ""); $("mId").value = ""; loadSales();
     } catch { say("ما انضاف. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   };
-  onAdmin((user, admin) => { $("visBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
+  onAdmin((user, admin) => { $("visBox").hidden = $("visitBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
   /* المنتجات: الاسم والسعر والوصف والإخفاء من صفحة المسؤولين، والأسعار الأصلية لو ما انحفظ شي */
   const DEF = {
     a5: { name: "المفكرة المطبوعة A5", price: 8.5, text: "السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين. ويجي معها 3 فواصل." },

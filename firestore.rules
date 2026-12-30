@@ -22,6 +22,14 @@ service cloud.firestore {
                    && request.resource.data.emails is list
                    && request.resource.data.emails.size() <= 10;
     }
+    // الإيميلات اللي توصلها الطلبات: الموقع يقرأها عشان يرسل لها، وصاحبة المتجر بس تعدلها
+    match /settings/notify {
+      allow read: if true;
+      allow write: if isOwner()
+                   && request.resource.data.keys().hasOnly(['emails'])
+                   && request.resource.data.emails is list
+                   && request.resource.data.emails.size() <= 10;
+    }
     // تفاصيل الدفع: الكل يقرأ، والمسؤولة بس تعدل
     match /settings/payment {
       allow read: if true;
