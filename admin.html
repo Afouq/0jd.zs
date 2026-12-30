@@ -134,9 +134,10 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
  </form>
  <form class="box" id="codeBox" hidden>
   <h2>كود الخصم</h2>
-  <p class="note">الكود يخصم نسبة من سعر المنتجات (بدون التوصيل). «الاستخدامات الباقية» تنقص بروحها مع كل طلب ينرسل بالكود، ولما توصل صفر يوقف الكود.</p>
+  <p class="note">الكود يخصم نسبة من سعر المنتجات (بدون التوصيل). «الاستخدامات الباقية» تنقص بروحها مع كل طلب ينرسل بالكود، ولما توصل صفر يوقف الكود. تقدرين تسوين أكثر من كود: اكتبي كود جديد واحفظيه، أو اضغطي على كود من القائمة عشان تعدلينه.</p>
+  <div id="codeList" class="units"></div>
   <div class="mrow"><label>الكود<input id="kCode" value="2027" dir="ltr"></label><label>الخصم %<input id="kPct" type="number" min="1" max="90" inputmode="numeric"></label><label>الاستخدامات الباقية<input id="kLeft" type="number" min="0" max="999" inputmode="numeric" value="10"></label><label class="chk"><input id="kOn" type="checkbox" checked> شغال</label></div>
-  <button type="submit">حفظ الكود</button>
+  <div class="row"><button type="submit">حفظ الكود</button><button type="button" class="sec" id="kNew">كود جديد</button></div>
   <p class="msg" id="kMsg"></p>
  </form>
 
@@ -308,10 +309,20 @@ else {
     if (!/^[a-z0-9\u0600-\u06ff_-]{2,30}$/.test(c)) return say("اكتبي الكود (حروف أو أرقام بدون مسافات).");
     if (pct < 1 || pct > 90) return say("نسبة الخصم لازم تكون من 1 لين 90.");
     if (left < 0 || left > 999) return say("الاستخدامات الباقية لازم تكون من 0 لين 999.");
-    try { await setDoc(doc(db, "codes", c), { pct, left, active: $("kOn").checked }); $("kCode").value = c; say("انحفظ الكود " + c + ": خصم " + pct + "% لـ " + left + " طلبات.", true); }
+    try { await setDoc(doc(db, "codes", c), { pct, left, active: $("kOn").checked }); $("kCode").value = c; say("انحفظ الكود " + c + ": خصم " + pct + "% لـ " + left + " طلبات.", true); loadCodes(); }
     catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   });
-  onAdmin((user, admin) => { $("codeBox").hidden = !admin; if (admin) loadCode(); });
+  const loadCodes = async () => { const L = $("codeList"); L.innerHTML = ""; let snap;
+    try { snap = await getDocs(collection(db, "codes")); } catch { const e = document.createElement("div"); e.textContent = "ما قدرت أقرأ الأكواد. تأكدي إنش نشرتي قواعد Firestore الجديدة."; L.append(e); return; }
+    const rows = []; snap.forEach(d => rows.push([d.id, d.data()]));
+    if (!rows.length) { const e = document.createElement("div"); e.textContent = "ما في أكواد لين الحين."; L.append(e); }
+    for (const [id, x] of rows) { const r = document.createElement("div"); const a = document.createElement("button"); a.type = "button"; a.className = "sec"; a.dir = "ltr"; a.textContent = id; a.onclick = () => { $("kCode").value = id; loadCode(); };
+      const b = document.createElement("b"); b.textContent = "خصم " + (x.pct ?? 0) + "% · باقي " + (x.left ?? 0) + " · " + (x.active && x.left > 0 ? "شغال" : "واقف");
+      const del = document.createElement("button"); del.type = "button"; del.className = "sec del"; del.textContent = "حذف";
+      del.onclick = async () => { if (!confirm("تبين تحذفين الكود " + id + "؟ العملاء ما بيقدرون يستخدمونه بعدها.")) return; try { await deleteDoc(doc(db, "codes", id)); if (normCode($("kCode").value) === id) $("kNew").click(); loadCodes(); } catch { alert("ما انحذف. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } };
+      r.append(a, b, del); L.append(r); } };
+  $("kNew").onclick = () => { $("kCode").value = ""; $("kPct").value = ""; $("kLeft").value = 10; $("kOn").checked = true; $("kMsg").textContent = ""; $("kCode").focus(); };
+  onAdmin((user, admin) => { $("codeBox").hidden = !admin; if (admin) { loadCode(); loadCodes(); } });
   const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, fsl: 0.2, bqp: 6, bqd: 3, adkp: 6, adkd: 3, pa5: 11.5, pa6: 10, pkp: 10, pkd: 4 };
   const BULK = { bqp: { over: 12, price: 5 }, adkp: { over: 12, price: 0 } };
   const renderManual = () => { $("mQty").innerHTML = ""; for (const id of Object.keys(NAMES)) { const l = document.createElement("label"); l.append(NAMES[id]); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); $("mQty").append(l); } };

@@ -129,9 +129,10 @@ service cloud.firestore {
                         || (!exists(/databases/$(database)/documents/counters/orders)
                          && request.resource.data.n == 0));
     }
-    // كود الخصم: الكل يقرأ، المسؤولة تعدل، والطلب ينقص الاستخدامات واحد بس (مع رقم طلب جديد)
+    // أكواد الخصم: العميل يشوف الكود اللي يكتبه بس (ما يقدر يشوف قائمة الأكواد)، المسؤولة تعدل، والطلب ينقص الاستخدامات واحد بس (مع رقم طلب جديد)
     match /codes/{id} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isAdmin();
       allow write: if isAdmin();
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['left'])
                     && resource.data.active == true
