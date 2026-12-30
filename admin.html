@@ -164,7 +164,7 @@ else {
     for (const id in NAMES) { const row = document.createElement("div"); const a = document.createElement("span"); a.textContent = NAMES[id]; const b = document.createElement("b"); b.textContent = `باع ${units[id] || 0} · مبيعات ${r3(rev[id] || 0)} · ربح ${r3(prof[id] || 0)} ر.ع`; row.append(a, b); $("unitRows").append(row); }
   };
   $("vRefresh").onclick = () => { loadVisits(); loadSales(); };
-  const BASE = { a5: 15, a6: 7.5, digi: 4, wall: 3, stk: 1.5, pa5: 18, pa6: 11 };
+  const BASE = { a5: 8.5, a6: 7, digi: 4, wall: 3, stk: 1.5, pa5: 18, pa6: 11 };
   $("mQty").innerHTML = Object.keys(NAMES).map(id => `<label>${NAMES[id]}<input id="q-${id}" type="number" min="0" max="50" inputmode="numeric" placeholder="0"></label>`).join("");
   $("mDate").value = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date());
   $("mSave").onclick = async () => {
