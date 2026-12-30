@@ -50,6 +50,16 @@ service cloud.firestore {
                     && request.resource.data.s == 'r'
                     && exists(/databases/$(database)/documents/orders/$(oid));
     }
+    // صورة الإيصال: تنحفظ مرة وحدة مع الطلب (صورة مضغوطة)، والمسؤولين بس يشوفونها ويحذفونها
+    match /receipts/{oid} {
+      allow read, delete: if isAdmin();
+      allow update: if false;
+      allow create: if request.resource.data.keys().hasOnly(['img'])
+                    && request.resource.data.img is string
+                    && request.resource.data.img.size() <= 400000
+                    && request.resource.data.img.matches('^data:image/jpeg;base64,.*')
+                    && exists(/databases/$(database)/documents/orders/$(oid));
+    }
     // المنتجات (متوفر، نفد، كمية محدودة، خصم): الكل يقرأ، والمسؤولة بس تعدل
     match /settings/products {
       allow read: if true;

@@ -748,6 +748,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
    try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim,{items:chosen.map(x=>({id:x.id,q:qty[x.id],p:Math.round(x.p*1000)/1000})),goods:Math.round((chosen.reduce((t,x)=>t+x.p*qty[x.id],0)-codeDisc())*1000)/1000,fee:phys?FEE[radio('dest_choice')]||0:0,code:CODE?CODE.code:null,disc:codeDisc()})}
    catch(x){if(x&&x.message==='code'){CODE=null;$('codeMsg').textContent='الكود خلص قبل ما ينرسل طلبكم، فشلناه من الطلب.';$('codeMsg').className='cmsg bad';sync();go(1);toast('الكود خلص، راجعوا المجموع.');btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';return}if(x&&x.message==='stock'){window.reloadProducts&&window.reloadProducts().catch(()=>{});go(1);toast(x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`);btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
+  if(/^jd\d{3,}$/.test(oid)&&window.saveReceipt)compressImage(file).then(d=>{if(d)window.saveReceipt(oid,d)}).catch(()=>{});
   L.unshift('رقم الطلب: '+oid,'');if(/^jd\d{3,}$/.test(oid))L.push('','تتبعوا طلبكم برقم '+oid+' من «تتبع الطلب» في الموقع.');
   const params={to_email:[C.orderTo,...(window.NOTIFY||[])].filter((e,i,a)=>e&&a.indexOf(e)===i).join(', '),order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift+(gift==='نعم'&&v('oGiftMsg')?'\nرسالة مع الهدية: '+v('oGiftMsg'):''),gift_message:gift==='نعم'?v('oGiftMsg')||'—':'—',gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
@@ -767,6 +768,12 @@ $('trkForm').addEventListener('submit',async e=>{e.preventDefault();const o=$('t
   o.innerHTML=`<b>${oid}: ${lab}</b><ol class="trksteps">${steps.map(k=>`<li class="${TRK[k][1]<=lv?'on':''}">${TRK[k][0]}</li>`).join('')}</ol>`}
  catch(x){o.textContent='ما قدرنا نبحث الحين، جربوا مرة ثانية.';o.className='trkout bad'}});
 window.showAnn=a=>{const b=$('ann');if(a&&a.on&&typeof a.text==='string'&&a.text.trim()){b.textContent=a.text.trim().slice(0,140);b.hidden=false}else b.hidden=true};
+/* صورة الإيصال: تنضغط وتنحفظ مع الطلب عشان تطلع في صفحة المسؤولين (نفس طريقة موقع المسجد) */
+const compressImage=async(file,limit=380000)=>{if(!file||!/^image\//.test(file.type))return null;const url=URL.createObjectURL(file);
+ try{const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=url});if(!img)return null;let max=1400,q=.75,out='';
+  for(let k=0;k<7;k++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);
+   const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(img,0,0,cv.width,cv.height);out=cv.toDataURL('image/jpeg',q);if(out.length<limit)return out;max=Math.round(max*.82);q=Math.max(.5,q-.05)}
+  return null}catch(e){return null}finally{URL.revokeObjectURL(url)}};
 let PVID=null;
 const showPV=id=>{const c=CARD[id];if(!c){hidePV();return}PVID=id;const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,c.base),bk=bookOf(id);
  $('pvIn').innerHTML=`<div class="pvimg"><img src="img/${c.img}.jpg" alt="${esc(c.name)}">${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}${!out&&hasStock(id)&&leftOf(id)<3?`<span class="cb low${d?' two':''}">قرب النفاذ</span>`:''}${bk?`<button type="button" class="look" data-book="${bk[0]}" data-at="${bk[1]}">تصفحوا الصفحات</button>`:''}</div>
@@ -820,6 +827,7 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
   if(window.applyProducts)window.applyProducts(it)};
  window.reloadProducts().catch(()=>{});
  getDoc(doc(db,'settings','notify')).then(n=>{if(n.exists()&&Array.isArray(n.data().emails))window.NOTIFY=n.data().emails.filter(e=>typeof e==='string'&&/^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(e)).slice(0,10)}).catch(()=>{});
+ window.saveReceipt=(oid,img)=>setDoc(doc(db,'receipts',oid),{img}).catch(()=>{});
  window.getTrack=async id=>{const d=await getDoc(doc(db,'track',id));return d.exists()?d.data():null};
  getDoc(doc(db,'settings','announce')).then(a=>{if(window.showAnn&&a.exists())window.showAnn(a.data())}).catch(()=>{});
  const s=await getDoc(doc(db,'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);

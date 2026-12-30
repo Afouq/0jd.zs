@@ -30,7 +30,7 @@ button.sec{background:transparent;color:var(--teal)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
-.units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}#unitRows div{flex-wrap:nowrap;align-items:baseline}#unitRows div>span{flex:1 1 auto;min-width:0}#unitRows div>b{flex:none;white-space:nowrap}.units select.trk{width:auto;min-height:36px;padding:4px 10px;font-size:14px;margin:0}.units select.trk.ok{outline:2px solid #3a7d4f}.box h3{font-size:17px;margin:14px 0 8px}
+.units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}#unitRows div{flex-wrap:nowrap;align-items:baseline}#unitRows div>span{flex:1 1 auto;min-width:0}#unitRows div>b{flex:none;white-space:nowrap}.units .rc img{max-width:64px;max-height:80px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}.units .rc{font-size:13px;color:var(--soft)}.units select.trk{width:auto;min-height:36px;padding:4px 10px;font-size:14px;margin:0}.units select.trk.ok{outline:2px solid #3a7d4f}.box h3{font-size:17px;margin:14px 0 8px}
 .manual{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.manual summary{cursor:pointer;font-weight:700}.mrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mrow label{display:grid;gap:4px;font-size:14px}.mrow input,.mrow select{width:130px}
 .vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.vis small{display:block;color:var(--soft)}.vis b{font-size:28px;color:var(--teal)}
 .prow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line)}
@@ -162,7 +162,7 @@ let ok = isConfigured(), sdk = [];
 if (ok) { try { sdk = await Promise.all(["app","auth","firestore"].map(n => import(SDK + "/firebase-" + n + ".js"))); } catch { ok = false; $("cfgMsg").textContent = "ما قدرت أوصل لـ Firebase من هنا. افتحي الصفحة من رابط الموقع."; } }
 if (!ok) { $("cfgMsg").hidden = false; }
 else {
-  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch, collection, getDocs }] = sdk;
+  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch, collection, getDocs, deleteDoc, increment }] = sdk;
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), ref = doc(db, "settings", "payment");
   /* المسؤولين: صاحبة المتجر ثابتة، والباقين من قائمة settings/admins */
   const OWNER = ADMIN_EMAIL.toLowerCase(), aListRef = doc(db, "settings", "admins");
@@ -277,7 +277,20 @@ else {
       sel.innerHTML = '<option value="">الحالة: ما تحددت</option>' + TRK.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
       getDoc(doc(db, "track", oid)).then(t => { if (t.exists()) sel.value = t.data().s || ""; }).catch(() => {});
       sel.onchange = async () => { if (!sel.value) return; sel.disabled = true; try { await setDoc(doc(db, "track", oid), { s: sel.value }); sel.classList.add("ok"); setTimeout(() => sel.classList.remove("ok"), 1200); } catch { alert("ما انحفظت الحالة. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } sel.disabled = false; };
-      row.append(a, b, sel); $("lastOrders").append(row); }
+      const rc = document.createElement("span"); rc.className = "rc"; rc.textContent = "الإيصال…";
+      getDoc(doc(db, "receipts", oid)).then(r => { rc.textContent = "";
+        if (r.exists() && /^data:image\/jpeg;base64,/.test(r.data().img || "")) { const im = document.createElement("img"); im.src = r.data().img; im.alt = "إيصال " + oid; im.title = "اضغطي عشان تكبر";
+          im.onclick = () => { const w2 = window.open(); if (w2) { w2.document.title = "إيصال " + oid; const big = w2.document.createElement("img"); big.src = r.data().img; big.style.cssText = "max-width:100%"; w2.document.body.append(big); } }; rc.append(im); }
+        else rc.textContent = o.manual ? "" : "الإيصال في الإيميل"; }).catch(() => { rc.textContent = ""; });
+      const del = document.createElement("button"); del.type = "button"; del.className = "sec del"; del.textContent = "حذف الطلب";
+      del.onclick = async () => { if (!confirm("تبين تحذفين الطلب " + oid + "؟ ينشال من المبيعات والربح، وحالة التتبع والإيصال ينحذفون معه.")) return;
+        const back = confirm("ترجعين كمياته للمخزون؟\n«OK» = نعم، ترجع.\n«Cancel» = لا، المخزون يبقى مثل ما هو.");
+        del.disabled = true;
+        try { const b = writeBatch(db); b.delete(doc(db, "orders", oid)); b.delete(doc(db, "track", oid)); b.delete(doc(db, "receipts", oid));
+          if (back) for (const i of (o.items || [])) { const q = Math.floor(+i.q || 0); if (q <= 0) continue; const st = await getDoc(doc(db, "stock", i.id)).catch(() => null); if (st && st.exists() && typeof st.data().left === "number") b.set(doc(db, "stock", i.id), { left: st.data().left + q }); }
+          await b.commit(); loadSales(); }
+        catch { del.disabled = false; alert("ما انحذف الطلب. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } };
+      row.append(a, b, sel, rc, del); $("lastOrders").append(row); }
     $("pToday").textContent = r3(pf.d); $("pMonth").textContent = r3(pf.m); $("pTotal").textContent = r3(pf.t);
     $("oToday").textContent = c.d; $("oMonth").textContent = c.m; $("oTotal").textContent = c.t;
     $("sToday").textContent = r3(g.d); $("sMonth").textContent = r3(g.m); $("sTotal").textContent = r3(g.t);
