@@ -110,6 +110,14 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   </details>
  </section>
 
+ <form class="box" id="admBox" hidden>
+  <h2>المسؤولين</h2>
+  <p class="note">اللي تضيفينه هنا يقدر يدخل صفحة المسؤولين ويسوي كل شي فيها، إلا تعديل هالقائمة، وهذي لش بس. إيميلش ثابت وما ينشال.</p>
+  <div id="admList" class="units"></div>
+  <div class="mrow"><label>إيميل مسؤول جديد<input id="admNew" type="email" dir="ltr" autocomplete="off"></label></div>
+  <button type="submit">إضافة</button>
+  <p class="msg" id="admMsg"></p>
+ </form>
  <form class="box" id="annBox" hidden>
   <h2>شريط الإعلان</h2>
   <p class="note">سطر يطلع فوق الموقع، مثل «كود 2027 لأول 10 عملاء».</p>
@@ -144,8 +152,14 @@ if (!ok) { $("cfgMsg").hidden = false; }
 else {
   const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch, collection, getDocs }] = sdk;
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), ref = doc(db, "settings", "payment");
-  onAuthStateChanged(auth, async user => {
-    const admin = user && user.email === ADMIN_EMAIL;
+  /* المسؤولين: صاحبة المتجر ثابتة، والباقين من قائمة settings/admins */
+  const OWNER = ADMIN_EMAIL.toLowerCase(), aListRef = doc(db, "settings", "admins");
+  const subs = []; let cur = null;
+  const onAdmin = f => { subs.push(f); if (cur) f(cur.user, cur.ok); };
+  onAuthStateChanged(auth, async user => { let ok = false; const e = ((user && user.email) || "").toLowerCase();
+    if (e === OWNER) ok = true; else if (user) { try { const d = await getDoc(aListRef); ok = d.exists() && Array.isArray(d.data().emails) && d.data().emails.includes(e); } catch { ok = false; } }
+    cur = { user, ok }; for (const f of subs) f(user, ok); });
+  onAdmin(async (user, admin) => {
     $("loginBox").hidden = !!admin; $("payBox").hidden = !admin;
     if (user && !admin) { $("lMsg").textContent = "هذا الحساب ليس مسؤول."; $("lMsg").className = "msg bad"; await signOut(auth); }
     if (admin) { const s = await getDoc(ref); const d = s.exists() ? s.data() : {}; F.forEach(k => $(ids[k]).value = d[k] || ""); }
@@ -171,7 +185,23 @@ else {
   const r3 = n => String(Math.round(n * 1000) / 1000);
   const TRK = [["r", "استلمنا الطلب"], ["p", "انطبع الطلب"], ["g", "انرسلت النسخة الرقمية"], ["s", "انشحن الطلب"], ["d", "وصل الطلب"]];
   const aref = doc(db, "settings", "announce");
-  onAuthStateChanged(auth, async user => { const admin = user && user.email === ADMIN_EMAIL; $("annBox").hidden = !admin; if (!admin) return;
+  let ADM = [];
+  const sayA = (t, ok) => { $("admMsg").textContent = t; $("admMsg").className = "msg " + (ok ? "ok" : "bad"); };
+  const drawAdm = () => { const L = $("admList"); L.innerHTML = "";
+    const row = (e, fixed) => { const r = document.createElement("div"); const a = document.createElement("span"); a.textContent = e; a.dir = "ltr"; r.append(a);
+      if (fixed) { const b = document.createElement("b"); b.textContent = "صاحبة المتجر"; r.append(b); }
+      else { const x = document.createElement("button"); x.type = "button"; x.className = "sec del"; x.textContent = "شيليه"; x.onclick = () => saveAdm(ADM.filter(y => y !== e), "انشال " + e + "."); r.append(x); }
+      L.append(r); };
+    row(OWNER, true); ADM.forEach(e => row(e, false)); };
+  const saveAdm = async (list, okMsg) => { try { await setDoc(aListRef, { emails: list }); ADM = list; drawAdm(); sayA(okMsg, true); } catch { sayA("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } };
+  onAdmin(async user => { const owner = !!user && (user.email || "").toLowerCase() === OWNER; $("admBox").hidden = !owner; if (!owner) return;
+    try { const d = await getDoc(aListRef); ADM = d.exists() && Array.isArray(d.data().emails) ? d.data().emails : []; } catch { ADM = []; } drawAdm(); });
+  $("admBox").addEventListener("submit", e => { e.preventDefault(); const v = $("admNew").value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return sayA("اكتبي إيميل صحيح.");
+    if (v === OWNER || ADM.includes(v)) return sayA("هذا الإيميل موجود في القائمة.");
+    if (ADM.length >= 10) return sayA("أكثر شي 10 مسؤولين.");
+    saveAdm([...ADM, v], "انضاف " + v + ". سوي له حساب في Firebase إذا ما سويتيه."); $("admNew").value = ""; });
+  onAdmin(async (user, admin) => { $("annBox").hidden = !admin; if (!admin) return;
     try { const a = await getDoc(aref); if (a.exists()) { $("aText").value = a.data().text || ""; $("aOn").checked = !!a.data().on; } else { $("aText").value = "كود الخصم 2027 لأول 10 عملاء"; } } catch {} });
   $("annBox").addEventListener("submit", async e => { e.preventDefault(); const text = $("aText").value.trim(), on = $("aOn").checked;
     const say = (t, ok) => { $("aMsg").textContent = t; $("aMsg").className = "msg " + (ok ? "ok" : "bad"); };
@@ -225,7 +255,7 @@ else {
     try { await setDoc(doc(db, "codes", c), { pct, left, active: $("kOn").checked }); $("kCode").value = c; say("انحفظ الكود " + c + ": خصم " + pct + "% لـ " + left + " طلبات.", true); }
     catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   });
-  onAuthStateChanged(auth, user => { const admin = user && user.email === ADMIN_EMAIL; $("codeBox").hidden = !admin; if (admin) loadCode(); });
+  onAdmin((user, admin) => { $("codeBox").hidden = !admin; if (admin) loadCode(); });
   const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, bqp: 6, bqd: 3, pa5: 11.5, pa6: 10 };
   const BULK = { bqp: { over: 12, price: 5 } };
   const renderManual = () => { $("mQty").innerHTML = ""; for (const id of Object.keys(NAMES)) { const l = document.createElement("label"); l.append(NAMES[id]); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); $("mQty").append(l); } };
@@ -247,7 +277,7 @@ else {
       say("انضاف الطلب " + id + ".", true); Object.keys(NAMES).forEach(k => $("q-" + k).value = ""); $("mId").value = ""; loadSales();
     } catch { say("ما انضاف. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   };
-  onAuthStateChanged(auth, user => { const admin = user && user.email === ADMIN_EMAIL; $("visBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
+  onAdmin((user, admin) => { $("visBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
   /* المنتجات: الاسم والسعر والوصف والإخفاء من صفحة المسؤولين، والأسعار الأصلية لو ما انحفظ شي */
   const DEF = {
     a5: { name: "المفكرة المطبوعة A5", price: 8.5, text: "السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين. ويجي معها 3 فواصل." },
@@ -302,8 +332,7 @@ else {
     for (const [id, o] of Object.entries(it)) if (o && o.custom) { NAMES[id] = o.name || id; BASE[id] = +o.price || 0; }
     renderManual(); catalog = it; return it;
   };
-  onAuthStateChanged(auth, async user => {
-    const admin = user && user.email === ADMIN_EMAIL; $("prodBox").hidden = !admin; if (!admin) return;
+  onAdmin(async (user, admin) => { $("prodBox").hidden = !admin; if (!admin) return;
     const it = await loadCatalog(); const cs = await loadCosts();
     const ids = [...Object.keys(DEF), ...Object.keys(it).filter(id => it[id] && it[id].custom && /^x[a-z0-9]{1,14}$/.test(id))];
     $("prodRows").innerHTML = ids.map(id => rowHTML(id, DEF[id] || {}, !DEF[id])).join(""); ROWS = ids;
