@@ -256,6 +256,7 @@ footer p{margin-top:6px}
 .dpick .opt{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--paper);cursor:pointer;font-size:15px}
 .dpick input{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--purple)}
 .dpick .opt:has(input:checked){border-color:var(--purple);background:var(--lav)}
+.payamt{margin:6px 0 0;padding:10px 14px;border-radius:12px;background:var(--lav);font-size:17px;display:grid;gap:2px}.payamt b{font-size:19px}.payamt small{font-size:13px;color:var(--soft)}.payamt small:empty{display:none}
 .dnote{margin:4px 0 0;font-size:14px;color:var(--soft)}
 /* الجوال: أحجام أصغر */
 @media(max-width:600px){
@@ -411,6 +412,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
   </fieldset>
   <fieldset class="info"><legend>الدفع</legend>
    <div class="wide todo" id="payInfo">مكان تفاصيل الدفع</div>
+   <div class="wide payamt"><div>المبلغ : <b id="payAmt">0</b> ر.ع</div><div id="payFeeRow">التوصيل : <b id="payFee">0</b> ر.ع ( ينعطى لشركة التوصيل )</div></div>
    <label class="wide">إرفاق الإيصال<small>صورة أو PDF</small><input id="oReceipt" name="receipt" type="file" accept="image/*,application/pdf" required></label>
   </fieldset>
     <p class="err" id="oErr2" role="alert"></p>
@@ -418,8 +420,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
    </section>
    <section class="stp" data-step="3" hidden>
     <pre id="oReview" class="review"></pre>
-    <div class="ototal"><span>المجموع</span><b id="total">0</b><span>ر.ع</span><small id="feeNote"></small></div>
-    <p class="dnote" id="dNote3">ملاحظة: مبلغ التوصيل ينعطى لشركة التوصيل</p>
+    <div class="payamt"><div>المبلغ : <b id="total">0</b> ر.ع</div><div id="feeRow3">التوصيل : <b id="fee3">0</b> ر.ع ( ينعطى لشركة التوصيل )</div><small id="feeNote"></small></div>
     <p class="err" id="oErr" role="alert"></p>
     <div class="nav"><button type="button" class="btn sec" data-back="2">رجوع للبيانات</button><button class="btn pri send" type="submit">تأكيد وإرسال الطلب</button></div>
    </section>
@@ -568,8 +569,8 @@ $('codeBtn').onclick=async()=>{const c=normCode($('oCode').value),m=$('codeMsg')
 $('oCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('codeBtn').click()}});
 const sync=()=>{
  const digi=qty.digi>0,phys=shop.some(x=>x.id!=='digi'&&qty[x.id]>0),om=true,dc=radio('dest_choice'),fee=phys?(FEE[dc]||0):0;
- $('total').textContent=fmt(goodsSum()-codeDisc()+fee);
- $('dNote2').hidden=$('dNote3').hidden=!phys;$('feeNote').textContent=!phys?'':fee?`شامل التوصيل ${fee} ر.ع`:'بدون التوصيل';
+ $('total').textContent=fmt(goodsSum()-codeDisc());
+ $('dNote2').hidden=!phys;$('payAmt').textContent=fmt(goodsSum()-codeDisc());$('payFee').textContent=$('fee3').textContent=fmt(fee);$('payFeeRow').hidden=$('feeRow3').hidden=!phys;$('feeNote').textContent=phys&&!fee?'اختاروا طريقة التوصيل في الخطوة اللي قبل.':'';
  if(om)$('omAddrWrap').hidden=dc!=='الموقع';
  $('digiSizeWrap').hidden=!digi;$('shipBox').hidden=digi&&!phys;$('giftWrap').hidden=radio('gift_choice')!=='نعم';
  document.querySelectorAll('[data-buy]').forEach(el=>{const id=el.dataset.buy,q=qty[id],m=maxOf(id),x=shop.find(y=>y.id===id);el.innerHTML=m===0?'<button class="btn off" type="button" disabled>نفد</button>':q>0?`<div class="stepper big"><button type="button" data-d="-1" data-id="${id}" aria-label="نقص ${x.n}">−</button><output>${q}</output><button type="button" data-d="1" data-id="${id}" aria-label="زيد ${x.n}"${q>=m?' disabled':''}>+</button></div>`:`<button class="btn pri add" type="button" data-add="${id}">أضف للسلة</button>`});
@@ -611,8 +612,8 @@ const collect=()=>{
  if(err.length)return {err};
  const fee=phys?FEE[radio('dest_choice')]:0;
  const L=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${radio('size')})`:''));
- if(CODE)L.push(`خصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`);if(phys)L.push('التوصيل: '+fee+' ر.ع (ينعطى لشركة التوصيل)');
- L.push('المجموع: '+$('total').textContent+' ر.ع','','الاسم: '+v('oName'),'الهاتف: '+C2[1]+' '+v('oPhone'),'البريد: '+v('oEmail'));
+ if(CODE)L.push(`خصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`);
+ L.push('المبلغ : '+$('total').textContent+' ر.ع');if(phys)L.push('التوصيل : '+fmt(fee)+' ر.ع ( ينعطى لشركة التوصيل )');L.push('','الاسم: '+v('oName'),'الهاتف: '+C2[1]+' '+v('oPhone'),'البريد: '+v('oEmail'));
  if(phys&&om)L.push('المحافظة: '+v('oGov'),'الولاية: '+v('oWil'),'التوصيل إلى: '+(radio('dest_choice')==='مكتب'?'مكتب جيناكم':'الموقع: '+v('oOmAddr')));
  L.push('هدية: '+gift);if(gift==='نعم')L.push('رقم المُهدى له: '+C2[1]+' '+v('oGiftPhone'));
  if(v('oNote'))L.push('ملاحظات العميل: '+v('oNote'));
@@ -635,7 +636,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
    catch(x){if(x&&x.message==='code'){CODE=null;$('codeMsg').textContent='الكود خلص قبل ما ينرسل طلبكم، فشلناه من الطلب.';$('codeMsg').className='cmsg bad';sync();go(1);toast('الكود خلص، راجعوا المجموع.');btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';return}if(x&&x.message==='stock'){window.reloadProducts&&window.reloadProducts().catch(()=>{});go(1);toast(x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`);btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
   L.unshift('رقم الطلب: '+oid,'');
-  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
+  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
    window.__pend=null;CODE=null;$('codeMsg').textContent='';show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
