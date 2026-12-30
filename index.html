@@ -190,7 +190,7 @@ select:disabled{opacity:.6}
 .cartbtn{flex:none;position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(236,204,184,.5);background:transparent;color:var(--peach);display:grid;place-items:center;cursor:pointer;margin-inline-start:6px}
 .hrow{display:flex;align-items:center;gap:6px;margin-inline-start:auto;min-width:0}
 .hrow nav{margin:0}
-@media(max-width:600px){header .wrap{gap:6px 10px;padding-block:6px}.hrow{width:100%;margin:0}}
+@media(max-width:600px){header .wrap{gap:6px 10px;padding-block:6px}.hrow{width:100%;margin:0}.hrow nav{flex:1;min-width:0;flex-wrap:wrap;overflow:visible;gap:2px 4px}.hrow nav a{padding:5px 7px}}
 #cartCount{position:absolute;top:-4px;inset-inline-end:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--peach);color:var(--teal);font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .pcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 24px -18px rgba(13,51,64,.35)}
@@ -317,7 +317,7 @@ h3{font-size:16px}
 .pbody h3{font-size:14px;line-height:1.35}
 .pr s{font-size:12px}.pr b{font-size:18px}
 .stk{font-size:12px}
-.pbody p{font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pbody p{font-size:12px;line-height:1.45}
 .buy .btn{min-height:36px;font-size:13px;padding:0 8px}
 .stepper button{width:34px;height:34px;font-size:18px}
 .stepper output{width:22px;font-size:14px}
