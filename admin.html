@@ -65,9 +65,13 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
  <form class="box" id="loginBox" hidden>
   <h2>تسجيل الدخول</h2>
   <label>البريد الإلكتروني<input id="lEmail" type="email" autocomplete="username" required></label>
-  <label>كلمة المرور<input id="lPass" type="password" autocomplete="current-password" required></label>
-  <button type="submit">دخول</button>
+  <label>كلمة المرور<input id="lPass" type="password" autocomplete="current-password" required minlength="6"></label>
+  <label id="lPass2Wrap" hidden>اكتب كلمة المرور مرة ثانية<input id="lPass2" type="password" autocomplete="new-password" minlength="6"></label>
+  <button type="submit" id="lGo">دخول</button>
   <p class="msg" id="lMsg"></p>
+  <div class="row lnk"><button type="button" class="sec" id="lMode">أول مرة؟ سوّ كلمة مرور</button><button type="button" class="sec" id="lForgot">نسيت كلمة المرور</button></div>
+  <p class="note" id="lNote" hidden>للمسؤولين اللي انضافوا في قائمة المسؤولين بس. بعد ما تسوون كلمة المرور، يوصلكم رابط تأكيد على الإيميل، افتحوه وبعدين ادخلوا.</p>
+  <button type="button" class="sec" id="lResend" hidden>أرسل رابط التأكيد مرة ثانية</button>
  </form>
 
  <form class="box" id="payBox" hidden>
@@ -112,7 +116,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
 
  <form class="box" id="admBox" hidden>
   <h2>المسؤولين</h2>
-  <p class="note">اللي تضيفينه هنا يقدر يدخل صفحة المسؤولين ويسوي كل شي فيها، إلا تعديل هالقائمة، وهذي لش بس. إيميلش ثابت وما ينشال.</p>
+  <p class="note">اللي تضيفينه هنا يقدر يدخل صفحة المسؤولين ويسوي كل شي فيها، إلا تعديل هالقائمة، وهذي لش بس. إيميلش ثابت وما ينشال. المسؤول الجديد يفتح صفحة المسؤولين ويضغط «أول مرة؟ سوّ كلمة مرور»، ويأكد إيميله من الرابط اللي يوصله.</p>
   <div id="admList" class="units"></div>
   <div class="mrow"><label>إيميل مسؤول جديد<input id="admNew" type="email" dir="ltr" autocomplete="off"></label></div>
   <button type="submit">إضافة</button>
@@ -150,25 +154,49 @@ let ok = isConfigured(), sdk = [];
 if (ok) { try { sdk = await Promise.all(["app","auth","firestore"].map(n => import(SDK + "/firebase-" + n + ".js"))); } catch { ok = false; $("cfgMsg").textContent = "ما قدرت أوصل لـ Firebase من هنا. افتحي الصفحة من رابط الموقع."; } }
 if (!ok) { $("cfgMsg").hidden = false; }
 else {
-  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch, collection, getDocs }] = sdk;
+  const [{ initializeApp }, { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail }, { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch, collection, getDocs }] = sdk;
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), ref = doc(db, "settings", "payment");
   /* المسؤولين: صاحبة المتجر ثابتة، والباقين من قائمة settings/admins */
   const OWNER = ADMIN_EMAIL.toLowerCase(), aListRef = doc(db, "settings", "admins");
   const subs = []; let cur = null;
   const onAdmin = f => { subs.push(f); if (cur) f(cur.user, cur.ok); };
-  onAuthStateChanged(auth, async user => { let ok = false; const e = ((user && user.email) || "").toLowerCase();
-    if (e === OWNER) ok = true; else if (user) { try { const d = await getDoc(aListRef); ok = d.exists() && Array.isArray(d.data().emails) && d.data().emails.includes(e); } catch { ok = false; } }
+  auth.languageCode = "ar";
+  let why = "", SENDV = false;
+  onAuthStateChanged(auth, async user => { let ok = false; why = ""; const e = ((user && user.email) || "").toLowerCase();
+    if (e === OWNER) ok = true;
+    else if (user && !user.emailVerified) why = "unverified";
+    else if (user) { try { const d = await getDoc(aListRef); ok = d.exists() && Array.isArray(d.data().emails) && d.data().emails.includes(e); } catch { ok = false; } if (!ok) why = "no"; }
     cur = { user, ok }; for (const f of subs) f(user, ok); });
   onAdmin(async (user, admin) => {
     $("loginBox").hidden = !!admin; $("payBox").hidden = !admin;
-    if (user && !admin) { $("lMsg").textContent = "هذا الحساب ليس مسؤول."; $("lMsg").className = "msg bad"; await signOut(auth); }
+    if (user && !admin) { const unv = why === "unverified";
+      $("lMsg").textContent = unv ? "أكدوا الإيميل أول: افتحوا رابط التأكيد اللي وصل على " + user.email + "، وبعدين ادخلوا." : "هذا الإيميل ليس من المسؤولين. لازم صاحبة المتجر تضيفه في قائمة المسؤولين.";
+      $("lMsg").className = "msg bad"; $("lResend").hidden = !unv;
+      if (unv && SENDV) { SENDV = false; try { await sendEmailVerification(user); $("lMsg").textContent = "أرسلنا رابط تأكيد على " + user.email + ". افتحوه، وبعدين ادخلوا من هنا."; $("lMsg").className = "msg ok"; } catch { $("lMsg").textContent = "ما قدرنا نرسل رابط التأكيد الحين، جربوا «أرسل رابط التأكيد مرة ثانية» بعد شوي."; } }
+      await signOut(auth); }
+    if (admin) $("lResend").hidden = true;
     if (admin) { const s = await getDoc(ref); const d = s.exists() ? s.data() : {}; F.forEach(k => $(ids[k]).value = d[k] || ""); }
   });
+  let SIGNUP = false;
+  const lsay = (t, ok) => { $("lMsg").textContent = t; $("lMsg").className = "msg " + (ok ? "ok" : "bad"); };
+  $("lMode").onclick = () => { SIGNUP = !SIGNUP; $("lPass2Wrap").hidden = $("lNote").hidden = !SIGNUP; $("lPass2").required = SIGNUP;
+    $("lGo").textContent = SIGNUP ? "سوّ كلمة المرور" : "دخول"; $("lMode").textContent = SIGNUP ? "عندي كلمة مرور، أبي أدخل" : "أول مرة؟ سوّ كلمة مرور";
+    $("lPass").autocomplete = SIGNUP ? "new-password" : "current-password"; $("lMsg").textContent = ""; };
   $("loginBox").addEventListener("submit", async e => {
-    e.preventDefault(); $("lMsg").textContent = "";
-    try { await signInWithEmailAndPassword(auth, $("lEmail").value.trim(), $("lPass").value); }
-    catch { $("lMsg").textContent = "البريد أو كلمة المرور غلط."; $("lMsg").className = "msg bad"; }
+    e.preventDefault(); $("lMsg").textContent = ""; const em = $("lEmail").value.trim(), pw = $("lPass").value;
+    if (!SIGNUP) { try { await signInWithEmailAndPassword(auth, em, pw); } catch { lsay("البريد أو كلمة المرور غلط."); } return; }
+    if (pw.length < 6) return lsay("كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل.");
+    if (pw !== $("lPass2").value) return lsay("كلمة المرور اللي كتبتوها مرتين مختلفة.");
+    SENDV = true;
+    try { await createUserWithEmailAndPassword(auth, em, pw); $("lMode").click(); $("lPass2").value = ""; }
+    catch (x) { SENDV = false; const k = (x && x.code) || "";
+      lsay(k === "auth/email-already-in-use" ? "هذا الإيميل عنده كلمة مرور من قبل. ادخلوا بها، أو اضغطوا «نسيت كلمة المرور»." : k === "auth/invalid-email" ? "اكتبوا إيميل صحيح." : k === "auth/weak-password" ? "كلمة المرور ضعيفة، خلوها 6 على الأقل." : "ما قدرنا نسوي كلمة المرور الحين، جربوا مرة ثانية."); }
   });
+  $("lForgot").onclick = async () => { const em = $("lEmail").value.trim(); if (!em) return lsay("اكتبوا الإيميل فوق أول، وبعدين اضغطوا «نسيت كلمة المرور».");
+    try { await sendPasswordResetEmail(auth, em); } catch {}
+    lsay("إذا هذا الإيميل عنده حساب، بيوصله رابط يغير منه كلمة المرور.", true); };
+  $("lResend").onclick = async () => { const em = $("lEmail").value.trim(), pw = $("lPass").value; if (!em || !pw) return lsay("اكتبوا الإيميل وكلمة المرور فوق، وبعدين اضغطوا الزر.");
+    SENDV = true; try { await signInWithEmailAndPassword(auth, em, pw); } catch { SENDV = false; lsay("البريد أو كلمة المرور غلط."); } };
   $("payBox").addEventListener("submit", async e => {
     e.preventDefault(); const d = { updatedAt: serverTimestamp() }; F.forEach(k => d[k] = $(ids[k]).value.trim());
     try { await setDoc(ref, d); $("pMsg").textContent = "انحفظت التفاصيل."; $("pMsg").className = "msg ok"; }
@@ -200,7 +228,7 @@ else {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return sayA("اكتبي إيميل صحيح.");
     if (v === OWNER || ADM.includes(v)) return sayA("هذا الإيميل موجود في القائمة.");
     if (ADM.length >= 10) return sayA("أكثر شي 10 مسؤولين.");
-    saveAdm([...ADM, v], "انضاف " + v + ". سوي له حساب في Firebase إذا ما سويتيه."); $("admNew").value = ""; });
+    saveAdm([...ADM, v], "انضاف " + v + ". يفتح صفحة المسؤولين ويضغط «أول مرة؟ سوّ كلمة مرور»."); $("admNew").value = ""; });
   onAdmin(async (user, admin) => { $("annBox").hidden = !admin; if (!admin) return;
     try { const a = await getDoc(aref); if (a.exists()) { $("aText").value = a.data().text || ""; $("aOn").checked = !!a.data().on; } else { $("aText").value = "كود الخصم 2027 لأول 10 عملاء"; } } catch {} });
   $("annBox").addEventListener("submit", async e => { e.preventDefault(); const text = $("aText").value.trim(), on = $("aOn").checked;

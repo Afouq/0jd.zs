@@ -6,10 +6,11 @@ service cloud.firestore {
       return request.auth != null
           && request.auth.token.email == "janakhalifash@gmail.com";
     }
-    // المسؤولين: صاحبة المتجر، أو إيميل في قائمة settings/admins
+    // المسؤولين: صاحبة المتجر، أو إيميل متأكد منه في قائمة settings/admins
     function isAdmin() {
       return isOwner()
           || (request.auth != null
+              && request.auth.token.email_verified == true
               && exists(/databases/$(database)/documents/settings/admins)
               && request.auth.token.email.lower() in get(/databases/$(database)/documents/settings/admins).data.emails);
     }
