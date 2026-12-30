@@ -30,7 +30,7 @@ button.sec{background:transparent;color:var(--teal)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
-.units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}.box h3{font-size:17px;margin:14px 0 8px}
+.units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}.units select.trk{width:auto;min-height:36px;padding:4px 10px;font-size:14px;margin:0}.units select.trk.ok{outline:2px solid #3a7d4f}.box h3{font-size:17px;margin:14px 0 8px}
 .manual{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.manual summary{cursor:pointer;font-weight:700}.mrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mrow label{display:grid;gap:4px;font-size:14px}.mrow input,.mrow select{width:130px}
 .vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.vis small{display:block;color:var(--soft)}.vis b{font-size:28px;color:var(--teal)}
 .prow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line)}
@@ -110,6 +110,14 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   </details>
  </section>
 
+ <form class="box" id="annBox" hidden>
+  <h2>شريط الإعلان</h2>
+  <p class="note">سطر يطلع فوق الموقع، مثل «كود 2027 لأول 10 عملاء».</p>
+  <label>النص<input id="aText" maxlength="140"></label>
+  <label class="chk"><input id="aOn" type="checkbox"> يطلع في الموقع</label>
+  <button type="submit">حفظ الإعلان</button>
+  <p class="msg" id="aMsg"></p>
+ </form>
  <form class="box" id="codeBox" hidden>
   <h2>كود الخصم</h2>
   <p class="note">الكود يخصم نسبة من سعر المنتجات (بدون التوصيل). «الاستخدامات الباقية» تنقص بروحها مع كل طلب ينرسل بالكود، ولما توصل صفر يوقف الكود.</p>
@@ -161,6 +169,14 @@ else {
   };
   const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", bqp: "مذكرة سورة البقرة المطبوعة", bqd: "مذكرة سورة البقرة الرقمية", pa5: "باقة A5", pa6: "باقة A6" };
   const r3 = n => String(Math.round(n * 1000) / 1000);
+  const TRK = [["r", "استلمنا الطلب"], ["p", "انطبع الطلب"], ["g", "انرسلت النسخة الرقمية"], ["s", "انشحن الطلب"], ["d", "وصل الطلب"]];
+  const aref = doc(db, "settings", "announce");
+  onAuthStateChanged(auth, async user => { const admin = user && user.email === ADMIN_EMAIL; $("annBox").hidden = !admin; if (!admin) return;
+    try { const a = await getDoc(aref); if (a.exists()) { $("aText").value = a.data().text || ""; $("aOn").checked = !!a.data().on; } else { $("aText").value = "كود الخصم 2027 لأول 10 عملاء"; } } catch {} });
+  $("annBox").addEventListener("submit", async e => { e.preventDefault(); const text = $("aText").value.trim(), on = $("aOn").checked;
+    const say = (t, ok) => { $("aMsg").textContent = t; $("aMsg").className = "msg " + (ok ? "ok" : "bad"); };
+    if (on && !text) return say("اكتبي نص الإعلان أول.");
+    try { await setDoc(aref, { text, on }); say(on ? "انحفظ الإعلان، ويطلع في الموقع." : "انحفظ، والإعلان مخفي.", true); } catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } });
   /* التكلفة: مخفية عن العملاء، المسؤولة بس تقرأها */
   const cref = doc(db, "private", "costs");
   const COST0 = { a5: 4.9, a6: 3.2, digi: 0, wall: 0.8, stk: 0.8, pa5: 6.5, pa6: 4.8 };
@@ -184,7 +200,12 @@ else {
     if (!list.length) { const e = document.createElement("div"); e.textContent = "ما في طلبات محسوبة لين الحين."; $("lastOrders").append(e); }
     for (const o of list.slice(0, 20)) { const row = document.createElement("div"); const a = document.createElement("span");
       a.textContent = "jd" + String(o.n).padStart(3, "0") + " · " + (o.date || "") + (o.manual ? " · مضاف يدوي" : "") + (o.code ? " · كود " + o.code + " (-" + r3(+o.disc || 0) + ")" : "");
-      const b = document.createElement("b"); b.textContent = (o.items || []).map(i => (NAMES[i.id] || i.id) + " × " + i.q).join("، ") + " · " + r3(+o.goods || 0) + " ر.ع"; row.append(a, b); $("lastOrders").append(row); }
+      const b = document.createElement("b"); b.textContent = (o.items || []).map(i => (NAMES[i.id] || i.id) + " × " + i.q).join("، ") + " · " + r3(+o.goods || 0) + " ر.ع";
+      const oid = "jd" + String(o.n).padStart(3, "0"), sel = document.createElement("select"); sel.className = "trk"; sel.setAttribute("aria-label", "حالة الطلب " + oid);
+      sel.innerHTML = '<option value="">الحالة: ما تحددت</option>' + TRK.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+      getDoc(doc(db, "track", oid)).then(t => { if (t.exists()) sel.value = t.data().s || ""; }).catch(() => {});
+      sel.onchange = async () => { if (!sel.value) return; sel.disabled = true; try { await setDoc(doc(db, "track", oid), { s: sel.value }); sel.classList.add("ok"); setTimeout(() => sel.classList.remove("ok"), 1200); } catch { alert("ما انحفظت الحالة. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } sel.disabled = false; };
+      row.append(a, b, sel); $("lastOrders").append(row); }
     $("pToday").textContent = r3(pf.d); $("pMonth").textContent = r3(pf.m); $("pTotal").textContent = r3(pf.t);
     $("oToday").textContent = c.d; $("oMonth").textContent = c.m; $("oTotal").textContent = c.t;
     $("sToday").textContent = r3(g.d); $("sMonth").textContent = r3(g.m); $("sTotal").textContent = r3(g.t);

@@ -97,6 +97,15 @@ section.band{padding:64px 0}
 .fvn{left:8px}.fvp{right:8px}
 .fvcap{text-align:center;padding:8px 16px 16px;font-weight:700}.fvcap small{opacity:.7;font-weight:400;margin-inline-start:8px}
 @media(max-width:600px){.fvstage{padding:4px 6px}.fvb{width:38px;height:38px;font-size:22px;background:rgba(0,0,0,.35)}.look{font-size:13px;padding:6px 12px}}
+.ann{background:var(--teal);color:var(--peach);text-align:center;font-weight:700;font-size:15px;padding:8px 14px;line-height:1.5}
+.igf{position:fixed;bottom:18px;inset-inline-end:18px;z-index:20;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(45deg,#f2a65a,#d6457a 55%,#7b4bc4);color:#fff;box-shadow:0 8px 20px -6px rgba(0,0,0,.45)}
+.igf:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.trk{display:flex;gap:10px;margin-top:18px;max-width:420px}
+.trk input{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line);border-radius:24px;padding:0 16px;font:inherit;font-size:17px;background:#fff;text-align:left}
+.trkout{margin-top:14px;max-width:560px}.trkout.bad{color:#8e3b4b}
+.trksteps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:0}
+.trksteps li{padding:6px 12px;border-radius:16px;background:#ece6dc;color:var(--soft);font-size:14px;font-weight:700}
+.trksteps li.on{background:var(--teal);color:var(--peach)}
 .faq{display:grid;gap:10px;margin-top:24px;max-width:760px}
 .faq details{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:0 18px}
 .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-weight:700;font-size:17px;color:var(--purple)}
@@ -313,7 +322,7 @@ h3{font-size:16px}
 .stepper button{width:34px;height:34px;font-size:18px}
 .stepper output{width:22px;font-size:14px}
 .stepper.big output{width:28px;font-size:15px}
-.faq summary{font-size:15px;padding:12px 0}.faq p{font-size:14px}.parts{gap:10px 18px;margin-top:18px}.part p{font-size:14px}
+.igf{width:48px;height:48px;bottom:14px;inset-inline-end:14px}.ann{font-size:13px;padding:6px 10px}.faq summary{font-size:15px;padding:12px 0}.faq p{font-size:14px}.parts{gap:10px 18px;margin-top:18px}.part p{font-size:14px}
 .diff{gap:10px;margin-top:18px}.diff div{padding:12px 14px;font-size:14px}
 .strip{gap:12px}.strip figure{flex-basis:46vw}.strip figcaption{font-size:13px}
 .gnav button{width:40px;height:40px;font-size:18px}
@@ -343,11 +352,12 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
 </style>
 </head>
 <body>
+<div class="ann" id="ann" hidden></div>
 <header><div class="wrap">
  <a class="brand" href="#top"><img src="img/logo.png" width="44" height="44" alt="شعار jana dz shop">مفكرة 2027</a>
  <div class="hrow">
   <button type="button" class="cartbtn" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg><span id="cartCount" hidden>0</span></button>
-  <nav aria-label="أقسام الصفحة"><a href="#products">المنتجات</a><a href="#packs">الباقات</a><a href="#inside">داخل المفكرة</a><a href="#faq">أسئلة شائعة</a></nav>
+  <nav aria-label="أقسام الصفحة"><a href="#products">المنتجات</a><a href="#packs">الباقات</a><a href="#inside">داخل المفكرة</a><a href="#track">تتبع الطلب</a><a href="#faq">أسئلة شائعة</a></nav>
  </div>
 </div></header>
 
@@ -393,6 +403,13 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
   <div class="strip" id="strip" tabindex="0" aria-label="صور من صفحات المفكرة"></div>
   <div class="gnav"><button type="button" id="gnext" aria-label="الصورة اللي بعدها">›</button><button type="button" id="gprev" aria-label="الصورة اللي قبلها">‹</button></div>
  </div>
+</div></section>
+
+<section class="band" id="track"><div class="wrap">
+ <h2>تتبع طلبكم</h2>
+ <p class="sub">اكتبوا رقم الطلب اللي وصلكم، مثل jd012.</p>
+ <form class="trk" id="trkForm"><input id="trkId" dir="ltr" autocomplete="off" placeholder="jd000" aria-label="رقم الطلب" maxlength="12"><button class="btn pri" type="submit">تتبعوا</button></form>
+ <div class="trkout" id="trkOut" role="status"></div>
 </div></section>
 
 <section class="band paper" id="faq"><div class="wrap">
@@ -447,6 +464,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
   <fieldset class="info"><legend>الهدية والملاحظات</legend>
    <div class="wide radios" role="radiogroup" aria-label="هل الطلب هدية؟"><span>هل الطلب هدية؟</span><label><input type="radio" name="gift_choice" id="gYes" value="نعم"> نعم</label><label><input type="radio" name="gift_choice" id="gNo" value="لا"> لا</label></div>
    <label id="giftWrap" hidden><span id="giftLbl">رقم المُهدى له</span><input id="oGiftPhone" name="gift_phone" type="tel" inputmode="numeric" maxlength="9"></label>
+   <label id="giftMsgWrap" hidden>رسالة مع الهدية (اختياري)<textarea id="oGiftMsg" name="gift_message" maxlength="150" rows="2" placeholder="بنكتبها ونحطها مع الهدية"></textarea></label>
    <label class="wide">ملاحظات العميل<textarea id="oNote" name="notes" rows="3"></textarea></label>
   </fieldset>
   <fieldset class="info"><legend>الدفع</legend>
@@ -479,6 +497,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
  <div class="fvstage" id="fvS"><img id="fvI" alt=""><button type="button" class="fvb fvn" id="fvN" aria-label="الصفحة اللي بعدها">‹</button><button type="button" class="fvb fvp" id="fvP" aria-label="الصفحة اللي قبلها">›</button></div>
  <p class="fvcap"><span id="fvC"></span> <small id="fvK"></small></p>
 </div>
+<a class="igf" href="https://ig.me/m/0jd.zs" target="_blank" rel="noopener" aria-label="راسلونا على انستجرام"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
 <footer><span class="brand"><img src="img/logo.png" width="84" height="84" alt="شعار jana dz shop">مفكرة 2027</span><p>كل ما هو فنان وجميل</p><p>انستجرام: 0jd.zs</p><p><a class="adm" href="admin.html">دخول المسؤولين</a></p></footer>
 
 <script>
@@ -645,7 +664,7 @@ const sync=()=>{
  $('total').textContent=fmt(goodsSum()-codeDisc());
  $('dNote2').hidden=!phys;$('payAmt').textContent=fmt(goodsSum()-codeDisc());$('payFee').textContent=$('fee3').textContent=fmt(fee);$('payFeeRow').hidden=$('feeRow3').hidden=!phys;$('feeNote').textContent=phys&&!fee?'اختاروا طريقة التوصيل في الخطوة اللي قبل.':'';
  if(om)$('omAddrWrap').hidden=dc!=='الموقع';
- $('digiSizeWrap').hidden=!digi;$('shipBox').hidden=!phys;$('giftWrap').hidden=radio('gift_choice')!=='نعم';
+ $('digiSizeWrap').hidden=!digi;$('shipBox').hidden=!phys;$('giftWrap').hidden=$('giftMsgWrap').hidden=radio('gift_choice')!=='نعم';
  document.querySelectorAll('[data-buy]').forEach(el=>{const id=el.dataset.buy,q=qty[id],m=maxOf(id),x=shop.find(y=>y.id===id);el.innerHTML=m===0?'<button class="btn off" type="button" disabled>نفد</button>':q>0?`<div class="stepper big"><button type="button" data-d="-1" data-id="${id}" aria-label="نقص ${x.n}">−</button><output>${q}</output><button type="button" data-d="1" data-id="${id}" aria-label="زيد ${x.n}"${q>=m?' disabled':''}>+</button></div>`:`<button class="btn pri add" type="button" data-add="${id}">أضف للسلة</button>`});
  const inCart=shop.filter(x=>qty[x.id]>0),cnt=inCart.reduce((t,x)=>t+qty[x.id],0),sub=inCart.reduce((t,x)=>t+x.p*qty[x.id],0);
  $('cartCount').textContent=cnt;$('cartCount').hidden=!cnt;$('cartBtn').setAttribute('aria-label','السلة، فيها '+cnt);
@@ -688,7 +707,7 @@ const collect=()=>{
  if(CODE)L.push(`خصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`);
  L.push('المبلغ : '+$('total').textContent+' ر.ع');if(phys)L.push('التوصيل : '+fmt(fee)+' ر.ع ( ينعطى لشركة التوصيل )');L.push('','الاسم: '+v('oName'),'الهاتف: '+C2[1]+' '+v('oPhone'),'البريد: '+v('oEmail'));
  if(phys&&om)L.push('المحافظة: '+v('oGov'),'الولاية: '+v('oWil'),'التوصيل إلى: '+(radio('dest_choice')==='مكتب'?'مكتب جيناكم':'الموقع: '+v('oOmAddr')));
- L.push('هدية: '+gift);if(gift==='نعم')L.push('رقم المُهدى له: '+C2[1]+' '+v('oGiftPhone'));
+ L.push('هدية: '+gift);if(gift==='نعم')L.push('رقم المُهدى له: '+C2[1]+' '+v('oGiftPhone'));if(gift==='نعم'&&v('oGiftMsg'))L.push('رسالة مع الهدية: '+v('oGiftMsg'));
  if(v('oNote'))L.push('ملاحظات العميل: '+v('oNote'));
  L.push('الإيصال: '+file.name);
  return {chosen,digi,phys,gift,file,C2,om,fee,L,v}};
@@ -708,15 +727,25 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
    try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim,{items:chosen.map(x=>({id:x.id,q:qty[x.id],p:Math.round(x.p*1000)/1000})),goods:Math.round((chosen.reduce((t,x)=>t+x.p*qty[x.id],0)-codeDisc())*1000)/1000,fee:phys?FEE[radio('dest_choice')]||0:0,code:CODE?CODE.code:null,disc:codeDisc()})}
    catch(x){if(x&&x.message==='code'){CODE=null;$('codeMsg').textContent='الكود خلص قبل ما ينرسل طلبكم، فشلناه من الطلب.';$('codeMsg').className='cmsg bad';sync();go(1);toast('الكود خلص، راجعوا المجموع.');btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';return}if(x&&x.message==='stock'){window.reloadProducts&&window.reloadProducts().catch(()=>{});go(1);toast(x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`);btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
-  L.unshift('رقم الطلب: '+oid,'');
-  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
+  L.unshift('رقم الطلب: '+oid,'');if(/^jd\d{3,}$/.test(oid))L.push('','تتبعوا طلبكم برقم '+oid+' من «تتبع الطلب» في الموقع.');
+  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift+(gift==='نعم'&&v('oGiftMsg')?'\nرسالة مع الهدية: '+v('oGiftMsg'):''),gift_message:gift==='نعم'?v('oGiftMsg')||'—':'—',gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
-   window.__pend=null;CODE=null;$('codeMsg').textContent='';show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
-  catch(x){window.__pend={sig,oid};L.splice(0,2);$('oErr').textContent='ما قدرنا نرسل الطلب، جربوا مرة ثانية.'}
+   window.__pend=null;CODE=null;$('codeMsg').textContent='';show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد. وتقدرون تتبعون طلبكم برقمه من «تتبع الطلب» في الموقع.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
+  catch(x){window.__pend={sig,oid};L.splice(0,2);if(L[L.length-1].startsWith('تتبعوا طلبكم'))L.splice(-2,2);$('oErr').textContent='ما قدرنا نرسل الطلب، جربوا مرة ثانية.'}
   finally{btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب'}
  })();
 });
+const TRK={r:['استلمنا الطلب',1],p:['انطبع الطلب',2],g:['انرسلت النسخة الرقمية',3],s:['انشحن الطلب',3],d:['وصل الطلب',4]};
+$('trkForm').addEventListener('submit',async e=>{e.preventDefault();const o=$('trkOut'),id=normCode($('trkId').value).replace(/^(\d+)$/,'jd$1');o.className='trkout';
+ const m=id.match(/^jd(\d{1,4})$/);if(!m){o.textContent='اكتبوا رقم الطلب مثل jd012.';o.className='trkout bad';return}
+ const oid='jd'+String(+m[1]).padStart(3,'0');o.textContent='جاري البحث…';
+ try{await window.orderIdLoading;if(!window.getTrack)throw 0;const t=await window.getTrack(oid);
+  if(!t||!TRK[t.s]){o.textContent='ما لقينا الطلب '+oid+'. تأكدوا من الرقم، أو راسلونا على انستجرام.';o.className='trkout bad';return}
+  const [lab,lv]=TRK[t.s],steps=t.s==='g'?['r','g']:['r','p','s','d'];
+  o.innerHTML=`<b>${oid}: ${lab}</b><ol class="trksteps">${steps.map(k=>`<li class="${TRK[k][1]<=lv?'on':''}">${TRK[k][0]}</li>`).join('')}</ol>`}
+ catch(x){o.textContent='ما قدرنا نبحث الحين، جربوا مرة ثانية.';o.className='trkout bad'}});
+window.showAnn=a=>{const b=$('ann');if(a&&a.on&&typeof a.text==='string'&&a.text.trim()){b.textContent=a.text.trim().slice(0,140);b.hidden=false}else b.hidden=true};
 $('oBack').onclick=()=>{$('steps').hidden=false;openCk(false)};
 fillWil();setCountry();sync();
 
@@ -743,6 +772,7 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
    let cref=null,cleft=0;if(sale&&sale.code){cref=doc(db,'codes',sale.code);const cd=await t.get(cref);const x=cd.exists()?cd.data():null;if(!x||!x.active||!(x.left>0))throw new Error('code');cleft=x.left}
    const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});for(const [r,v] of ups)t.update(r,{left:v});if(cref)t.update(cref,{left:cleft-1});
    /* سجل مبيعات صغير بدون بيانات العميل، المسؤولة بس تقرأه */
+   if(sale)t.set(doc(db,'track','jd'+String(cur).padStart(3,'0')),{s:'r'});
    if(sale)t.set(doc(db,'orders','jd'+String(cur).padStart(3,'0')),{n:cur,items:sale.items,goods:sale.goods,fee:sale.fee,...(sale.code?{code:sale.code,disc:sale.disc}:{}),date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat'}).format(new Date())});
    return cur});
   return 'jd'+String(n).padStart(3,'0')};
@@ -750,6 +780,8 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
   await Promise.all([...new Set([...(window.PRODUCT_IDS||[]),...Object.keys(it)])].map(async k=>{const s=await getDoc(doc(db,'stock',k));if(s.exists()&&typeof s.data().left==='number')it[k]={...(it[k]||{}),left:s.data().left}}));
   if(window.applyProducts)window.applyProducts(it)};
  window.reloadProducts().catch(()=>{});
+ window.getTrack=async id=>{const d=await getDoc(doc(db,'track',id));return d.exists()?d.data():null};
+ getDoc(doc(db,'settings','announce')).then(a=>{if(window.showAnn&&a.exists())window.showAnn(a.data())}).catch(()=>{});
  const s=await getDoc(doc(db,'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);
  const box=document.getElementById('payInfo');if(L.length||d.note){box.textContent='';box.className='wide payinfo';const h=document.createElement('b');h.textContent='حولوا المبلغ على:';box.append(h);
  for(const [k,v] of L){const r=document.createElement('div');const kk=document.createElement('span');kk.textContent=k+': ';const vv=document.createElement('strong');vv.textContent=v;r.append(kk,vv);box.append(r)}
