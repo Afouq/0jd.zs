@@ -16,15 +16,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     // تتبع الطلب: اللي عنده رقم الطلب يشوف حالته بس (بدون بيانات العميل)،
-    // الطلب الجديد ينشئه بحالة «استلمنا» مع سجل الطلب بنفس الوقت، والمسؤولة تغير الحالة
+    // الطلب الجديد ينشئه بحالة «استلمنا» بعد ما ينحفظ سجله، والمسؤولة تغير الحالة
     match /track/{oid} {
       allow get: if true;
       allow list: if false;
       allow write: if isAdmin();
       allow create: if request.resource.data.keys().hasOnly(['s'])
                     && request.resource.data.s == 'r'
-                    && !exists(/databases/$(database)/documents/orders/$(oid))
-                    && existsAfter(/databases/$(database)/documents/orders/$(oid));
+                    && exists(/databases/$(database)/documents/orders/$(oid));
     }
     // المنتجات (متوفر، نفد، كمية محدودة، خصم): الكل يقرأ، والمسؤولة بس تعدل
     match /settings/products {

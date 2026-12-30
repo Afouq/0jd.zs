@@ -772,10 +772,12 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
    let cref=null,cleft=0;if(sale&&sale.code){cref=doc(db,'codes',sale.code);const cd=await t.get(cref);const x=cd.exists()?cd.data():null;if(!x||!x.active||!(x.left>0))throw new Error('code');cleft=x.left}
    const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});for(const [r,v] of ups)t.update(r,{left:v});if(cref)t.update(cref,{left:cleft-1});
    /* سجل مبيعات صغير بدون بيانات العميل، المسؤولة بس تقرأه */
-   if(sale)t.set(doc(db,'track','jd'+String(cur).padStart(3,'0')),{s:'r'});
    if(sale)t.set(doc(db,'orders','jd'+String(cur).padStart(3,'0')),{n:cur,items:sale.items,goods:sale.goods,fee:sale.fee,...(sale.code?{code:sale.code,disc:sale.disc}:{}),date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat'}).format(new Date())});
    return cur});
-  return 'jd'+String(n).padStart(3,'0')};
+  const oid='jd'+String(n).padStart(3,'0');
+  /* حالة التتبع «استلمنا» بعد ما ينحفظ الطلب، ولو ما زبطت ما توقف الطلب */
+  if(sale)setDoc(doc(db,'track',oid),{s:'r'}).catch(()=>{});
+  return oid};
  window.reloadProducts=async()=>{const p=await getDoc(doc(db,'settings','products'));const it=p.exists()?(p.data().items||{}):{};
   await Promise.all([...new Set([...(window.PRODUCT_IDS||[]),...Object.keys(it)])].map(async k=>{const s=await getDoc(doc(db,'stock',k));if(s.exists()&&typeof s.data().left==='number')it[k]={...(it[k]||{}),left:s.data().left}}));
   if(window.applyProducts)window.applyProducts(it)};
