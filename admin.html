@@ -217,7 +217,7 @@ else {
     const snaps = await Promise.all(ids.map(id => getDoc(doc(db, "visits", id)).catch(() => null)));
     snaps.forEach((s, i) => { $(out[i]).textContent = s && s.exists() ? (s.data().n || 0) : 0; });
   };
-  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", bqp: "مذكرة سورة البقرة المطبوعة", bqd: "مذكرة سورة البقرة الرقمية", pa5: "باقة A5", pa6: "باقة A6" };
+  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", fsl: "فاصل", bqp: "مذكرة سورة البقرة المطبوعة", bqd: "مذكرة سورة البقرة الرقمية", pa5: "باقة A5", pa6: "باقة A6" };
   const r3 = n => String(Math.round(n * 1000) / 1000);
   const TRK = [["r", "استلمنا الطلب"], ["p", "انطبع الطلب"], ["g", "انرسلت النسخة الرقمية"], ["s", "انشحن الطلب"], ["d", "وصل الطلب"]];
   const aref = doc(db, "settings", "announce");
@@ -299,7 +299,7 @@ else {
     catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   });
   onAdmin((user, admin) => { $("codeBox").hidden = !admin; if (admin) loadCode(); });
-  const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, bqp: 6, bqd: 3, pa5: 11.5, pa6: 10 };
+  const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, fsl: 0.2, bqp: 6, bqd: 3, pa5: 11.5, pa6: 10 };
   const BULK = { bqp: { over: 12, price: 5 } };
   const renderManual = () => { $("mQty").innerHTML = ""; for (const id of Object.keys(NAMES)) { const l = document.createElement("label"); l.append(NAMES[id]); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); $("mQty").append(l); } };
   renderManual();
@@ -328,6 +328,7 @@ else {
     digi: { name: "النسخة الرقمية للتابلت والآيباد", price: 2.5, text: "ملف PDF بروابط، بمقاس الآيباد أو تابلت سامسونج. صفحة كاملة لكل يوم، وتشتغل في GoodNotes وNotability وSamsung Notes." },
     wall: { name: "تقويم حائط 2027 A3", price: 3, text: "السنة كاملة في لوحة وحدة: 12 شهر مع الأشهر الهجرية، الأسبوع يبدأ من السبت، ومكان لعنوان سنتكم." },
     stk: { name: "ورقة ملصقات A5", price: 1.5, text: "ملصقات بألوان المفكرة: يومي، أسبوعي، شهري، مهام اليوم، مذاكرة، اختبار، موعد، ملاحظات وغيرها." },
+    fsl: { name: "فاصل", price: 0.2, text: "فاصل من فواصل مفكرة 2027. المفكرة المطبوعة يجي معها 3 فواصل، وهذا لو تبون فاصل زيادة." },
     bqp: { name: "مذكرة حفظ سورة البقرة المطبوعة", price: 6, bulk: 1, text: "خطة 15 أسبوع لحفظ سورة البقرة كاملة. من الأحد للخميس صفحة حفظ لكل يوم، فيها الآيات مكتوبة، وتفسيرها، وخارطة ذهنية، وتكرار الآيات مع كل صلاة. والجمعة والسبت للمراجعة والتثبيت." },
     bqd: { name: "مذكرة حفظ سورة البقرة الرقمية", price: 3, text: "نفس مذكرة حفظ سورة البقرة ملف PDF، تكتبون عليه في التابلت أو الآيباد. خطة 15 أسبوع بصفحة حفظ لكل يوم، وأيام للمراجعة والتثبيت." },
     pa5: { name: "باقة A5", price: 11.5, text: "", pack: 1 },
