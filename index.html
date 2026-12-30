@@ -462,7 +462,7 @@ const renderCards=()=>{document.getElementById('cards').innerHTML=products.map(p
 renderCards();
 
 const items=[['المفكرة المطبوعة','#b8a9d9'],['تقويم حائط 2027 A3','#d9a3ab'],['ورقة ملصقات A5','#a9c3a0']];
-const packs=[{id:'pa5',n:'باقة A5',p:'18',img:'cover',of:'a5'},{id:'pa6',n:'باقة A6',p:'11',img:'three-days',of:'a6'}];
+const packs=[{id:'pa5',n:'باقة A5',p:'11.5',img:'cover',of:'a5'},{id:'pa6',n:'باقة A6',p:'10',img:'three-days',of:'a6'}];
 const wasOf=k=>[k.of,'wall','stk'].reduce((t,id)=>t+ +products.find(x=>x.id===id).price,0);
 const renderPacks=()=>{document.getElementById('packlist').innerHTML=packs.map(k=>cardHTML(k.id,k.n,k.img,+k.p,`المفكرة المطبوعة ${k.n.split(' ')[1]} (يجي معها فاصل) + تقويم حائط A3 + ورقة ملصقات A5${wasOf(k)>+k.p?`، بدل ${fmt3(wasOf(k))} ر.ع لو كل وحدة لحالها`:''}.`,1)).join('')};
 renderPacks();
