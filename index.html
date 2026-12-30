@@ -191,6 +191,7 @@ select:disabled{opacity:.6}
 .cb.disc{inset-inline-start:10px;background:var(--teal);color:var(--peach)}
 .cb.best{inset-inline-end:10px;background:#e9c46a;color:#3b2f10}
 .cb.out{inset-inline-start:10px;background:#8e3b4b;color:#fff}
+.cb.low{inset-inline-start:10px;background:#e07a3f;color:#fff}.cb.low.two{top:40px}
 .pbody{padding:14px 16px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;flex:1}
 .pbody h3{font-size:18px;font-weight:500}
 .pr{display:flex;flex-direction:column;align-items:center;line-height:1.2}
@@ -302,7 +303,7 @@ h3{font-size:16px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
 .pcard{border-radius:14px}
 .pimg{padding:8px}
-.cb{top:6px;font-size:11px;padding:2px 7px;border-radius:8px}.cb.disc,.cb.out{inset-inline-start:6px}.cb.best{inset-inline-end:6px}
+.cb{top:6px;font-size:11px;padding:2px 7px;border-radius:8px}.cb.disc,.cb.out,.cb.low{inset-inline-start:6px}.cb.low.two{top:30px}.cb.best{inset-inline-end:6px}
 .pbody{padding:10px 10px 12px;gap:4px}
 .pbody h3{font-size:14px;line-height:1.35}
 .pr s{font-size:12px}.pr b{font-size:18px}
@@ -521,7 +522,7 @@ const BOOKS={
  m27:{t:'صفحات من مفكرة 2027',p:[['cover','الغلاف'],['name','صفحة الاسم'],['niyyat','نيّاتي'],['hisn','الحصن الشامل'],['year','تقويم 2027'],['pixels','خيط السنة'],['goals','ثمان جوانب لحياتي'],['season','موسم الشتاء'],['month','أول الشهر ودعاؤه'],['habits','عادات الفصل'],['jar','مرطبان المزاج'],['self','جلسة مع النفس'],['money','فلوس الفصل'],['week-time','جدول أوقاتي'],['week-goals','أهدافي هذا الأسبوع'],['three-days','ثلاث أيام في صفحة (المطبوعة)'],['friday','الجمعة بصفحة كاملة'],['doodle','خربشات'],['ipad-month','الشهر في النسخة الرقمية'],['ipad-day','اليوم في النسخة الرقمية']]},
  bq:{t:'صفحات من مذكرة حفظ سورة البقرة',p:[['bqv01','الغلاف'],['bqv02','المقدمة'],['bqv03','لماذا: نيّاتي لحفظ سورة البقرة'],['bqv04','جلسة مع النفس'],['bqv05','نصائح للحفظ'],['bqv06','كيف: طريقة الحفظ في المذكرة'],['bqv07','خطة حفظ وتثبيت في 15 أسبوع'],['bqv08','التعهد'],['bqv09','الأحد: صفحة الحفظ'],['bqv10','الجمعة: مراجعة الأسبوع'],['bqv11','السبت: التثبيت']]}};
 const bookOf=id=>({a5:['m27',0],a6:['m27',15],pa5:['m27',0],pa6:['m27',15],digi:['m27',18],bqp:['bq',0],bqd:['bq',8]})[id];
-const cardHTML=(id,name,img,base,sub,fasel)=>{const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}"><div class="pimg"><img src="img/${img}.jpg" alt="${esc(name)}" loading="lazy">${bookOf(id)?`<button type="button" class="look" data-book="${bookOf(id)[0]}" data-at="${bookOf(id)[1]}">تصفحوا الصفحات</button>`:''}${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}</div><div class="pbody"><h3>${esc(name)}</h3>${fasel?'<span class="fasel">يجي معها 3 فواصل</span>':''}${bulkNote(id)}<div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${esc(sub)}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
+const cardHTML=(id,name,img,base,sub,fasel)=>{const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}"><div class="pimg"><img src="img/${img}.jpg" alt="${esc(name)}" loading="lazy">${bookOf(id)?`<button type="button" class="look" data-book="${bookOf(id)[0]}" data-at="${bookOf(id)[1]}">تصفحوا الصفحات</button>`:''}${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}${!out&&hasStock(id)&&leftOf(id)<3?`<span class="cb low${d?' two':''}">قرب النفاذ</span>`:''}</div><div class="pbody"><h3>${esc(name)}</h3>${fasel?'<span class="fasel">يجي معها 3 فواصل</span>':''}${bulkNote(id)}<div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${esc(sub)}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
 const renderCards=()=>{document.getElementById('cards').innerHTML=products.filter(p=>!p.hidden).map(p=>cardHTML(p.id,p.name,p.img,+p.price,p.text,p.fasel)).join('')};
 renderCards();
 (()=>{const fv=document.getElementById('fv'),I=document.getElementById('fvI');let B=null,k=0,last=null;
