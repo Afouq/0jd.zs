@@ -452,6 +452,9 @@ const products=[
  {id:'wall',img:'wall',wide:1,tag:['للحائط','t2'],name:'تقويم حائط 2027 A3',price:'3',text:'السنة كاملة في لوحة وحدة: 12 شهر مع الأشهر الهجرية، الأسبوع يبدأ من السبت، ومكان لعنوان سنتكم.'},
  {id:'stk',img:'stickers',tag:['ملصقات','t2'],name:'ورقة ملصقات A5',price:'1.5',text:'ملصقات بألوان المفكرة: يومي، أسبوعي، شهري، مهام اليوم، مذاكرة، اختبار، موعد، ملاحظات وغيرها.'}
 ];
+const DEFP=JSON.parse(JSON.stringify(products));
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IMGS=['cover','three-days','ipad-day','ipad-month','wall','stickers','bookmarks','hero','reel-cover','month','week-goals','week-time','year','goals','habits','name','niyyat','hisn','jar','self','money','pixels','season','friday','doodle'];
 const ST={};
 const stOf=id=>ST[id]||{};
 const fmt3=n=>String(Math.round(n*1000)/1000);
@@ -462,14 +465,15 @@ const leftOf=id=>Math.max(0,Math.floor(stOf(id).left||0));
 const maxOf=id=>stOf(id).status==='soldout'?0:hasStock(id)?Math.min(20,leftOf(id)):20;
 const badge=id=>{const s=stOf(id),d=discOf(id);let b='';if(maxOf(id)===0)b+='<span class="st out">نفد</span>';else if(hasStock(id))b+=`<span class="st lim">المتبقي في المخزون: ${leftOf(id)}</span>`;if(d&&maxOf(id)>0)b+=`<span class="st disc">خصم ${d}%</span>`;return b?`<div class="sts">${b}</div>`:''};
 const priceHTML=(id,base)=>{const n=priceOf(id,base);return `<b>${fmt3(n)}</b><span>ر.ع</span>`+(n!==base?`<s>${fmt3(base)} ر.ع</s>`:'')};
-const cardHTML=(id,name,img,base,sub,fasel)=>{const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}"><div class="pimg"><img src="img/${img}.jpg" alt="${name}" loading="lazy">${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}</div><div class="pbody"><h3>${name}</h3>${fasel?'<span class="fasel">يجي معها 3 فواصل</span>':''}<div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${sub}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
-const renderCards=()=>{document.getElementById('cards').innerHTML=products.map(p=>cardHTML(p.id,p.name,p.img,+p.price,p.text,p.fasel)).join('')};
+const cardHTML=(id,name,img,base,sub,fasel)=>{const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}"><div class="pimg"><img src="img/${img}.jpg" alt="${esc(name)}" loading="lazy">${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}</div><div class="pbody"><h3>${esc(name)}</h3>${fasel?'<span class="fasel">يجي معها 3 فواصل</span>':''}<div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${esc(sub)}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
+const renderCards=()=>{document.getElementById('cards').innerHTML=products.filter(p=>!p.hidden).map(p=>cardHTML(p.id,p.name,p.img,+p.price,p.text,p.fasel)).join('')};
 renderCards();
 
 const items=[['المفكرة المطبوعة','#b8a9d9'],['تقويم حائط 2027 A3','#d9a3ab'],['ورقة ملصقات A5','#a9c3a0']];
 const packs=[{id:'pa5',n:'باقة A5',p:'11.5',img:'cover',of:'a5'},{id:'pa6',n:'باقة A6',p:'10',img:'three-days',of:'a6'}];
-const wasOf=k=>[k.of,'wall','stk'].reduce((t,id)=>t+ +products.find(x=>x.id===id).price,0);
-const renderPacks=()=>{document.getElementById('packlist').innerHTML=packs.map(k=>cardHTML(k.id,k.n,k.img,+k.p,`المفكرة المطبوعة ${k.n.split(' ')[1]} (يجي معها 3 فواصل) + تقويم حائط A3 + ورقة ملصقات A5${wasOf(k)>+k.p?`، بدل ${fmt3(wasOf(k))} ر.ع لو كل وحدة لحالها`:''}.`,1)).join('')};
+const DEFK=JSON.parse(JSON.stringify(packs));
+const wasOf=k=>[k.of,'wall','stk'].reduce((t,id)=>t+ +((products.find(x=>x.id===id)||{}).price||0),0);
+const renderPacks=()=>{const pl=packs.filter(k=>!k.hidden);document.getElementById('packs').hidden=!pl.length;document.getElementById('packlist').innerHTML=pl.map(k=>cardHTML(k.id,k.n,k.img,+k.p,k.text||`المفكرة المطبوعة ${k.n.split(' ')[1]} (يجي معها 3 فواصل) + تقويم حائط A3 + ورقة ملصقات A5${wasOf(k)>+k.p?`، بدل ${fmt3(wasOf(k))} ر.ع لو كل وحدة لحالها`:''}.`,1)).join('')};
 renderPacks();
 
 const parts=[
@@ -528,10 +532,22 @@ const OMAN=['عُمان','+968',8];
 const cty=()=>OMAN;
 const setCountry=()=>{const c=cty(),om=c[0]==='عُمان';document.querySelectorAll('#shipBox .om').forEach(x=>x.hidden=!om);
  $('phoneLbl').textContent=`رقم الهاتف (${c[2]} أرقام، ${c[1]})`;$('giftLbl').textContent=`رقم المُهدى له (${c[2]} أرقام، ${c[1]})`;for(const i of['oPhone','oGiftPhone'])$(i).maxLength=c[2]};
-const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}})),...packs.map(k=>({id:k.id,n:k.n,b:+k.p,s:'مفكرة مع 3 فواصل + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}}))];
-const qty={};shop.forEach(x=>qty[x.id]=0);
+const shop=[];
+const buildShop=()=>{shop.length=0;
+ for(const p of products)if(!p.hidden)shop.push({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}});
+ for(const k of packs)if(!k.hidden)shop.push({id:k.id,n:k.n,b:+k.p,s:'مفكرة مع 3 فواصل + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}});
+ shop.forEach(x=>{if(!(x.id in qty))qty[x.id]=0});for(const k in qty)if(!shop.some(x=>x.id===k))qty[k]=0};
+const qty={};buildShop();;
 window.PRODUCT_IDS=shop.map(x=>x.id);
-window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);renderCards();renderPacks();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
+const okPrice=v=>typeof v==='number'&&v>0&&v<1000;
+const overlay=d=>{
+ products.length=0;DEFP.forEach(x=>products.push({...x}));packs.length=0;DEFK.forEach(x=>packs.push({...x}));
+ if(!d||typeof d!=='object')return;
+ for(const p of products){const o=d[p.id];if(!o)continue;if(okPrice(o.price))p.price=String(o.price);if(typeof o.name==='string'&&o.name.trim())p.name=o.name.trim();if(typeof o.text==='string'&&o.text.trim())p.text=o.text.trim();p.hidden=!!o.hidden}
+ for(const k of packs){const o=d[k.id];if(!o)continue;if(okPrice(o.price))k.p=String(o.price);if(typeof o.name==='string'&&o.name.trim())k.n=o.name.trim();if(typeof o.text==='string'&&o.text.trim())k.text=o.text.trim();k.hidden=!!o.hidden}
+ for(const id of Object.keys(d).sort()){const o=d[id];if(!o||!o.custom||!/^x[a-z0-9]{1,14}$/.test(id)||!okPrice(o.price)||typeof o.name!=='string'||!o.name.trim())continue;
+  products.push({id,img:IMGS.includes(o.img)?o.img:'cover',tag:['جديد','t2'],name:o.name.trim(),price:String(o.price),text:typeof o.text==='string'?o.text.trim():'',hidden:!!o.hidden})}};
+window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);overlay(d);buildShop();window.PRODUCT_IDS=[...new Set([...window.PRODUCT_IDS,...shop.map(x=>x.id)])];renderCards();renderPacks();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
 const fmt=n=>String(Math.round(n*1000)/1000);
 const FEE={'مكتب':1,'الموقع':2};
 const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
@@ -654,7 +670,7 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
    return cur});
   return 'jd'+String(n).padStart(3,'0')};
  window.reloadProducts=async()=>{const p=await getDoc(doc(db,'settings','products'));const it=p.exists()?(p.data().items||{}):{};
-  await Promise.all((window.PRODUCT_IDS||[]).map(async k=>{const s=await getDoc(doc(db,'stock',k));if(s.exists()&&typeof s.data().left==='number')it[k]={...(it[k]||{}),left:s.data().left}}));
+  await Promise.all([...new Set([...(window.PRODUCT_IDS||[]),...Object.keys(it)])].map(async k=>{const s=await getDoc(doc(db,'stock',k));if(s.exists()&&typeof s.data().left==='number')it[k]={...(it[k]||{}),left:s.data().left}}));
   if(window.applyProducts)window.applyProducts(it)};
  window.reloadProducts().catch(()=>{});
  const s=await getDoc(doc(db,'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);

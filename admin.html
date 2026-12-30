@@ -32,12 +32,28 @@ button.sec{background:transparent;color:var(--teal)}
 .units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}.box h3{font-size:17px;margin:14px 0 8px}
 .manual{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.manual summary{cursor:pointer;font-weight:700}.mrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mrow label{display:grid;gap:4px;font-size:14px}.mrow input,.mrow select{width:130px}
 .vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.vis small{display:block;color:var(--soft)}.vis b{font-size:28px;color:var(--teal)}
-.prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 84px 84px minmax(0,1fr);gap:8px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
+.prow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line)}
+.prow .w2{grid-column:span 2}.prow .w4{grid-column:1/-1}.prow textarea{min-height:60px;resize:vertical}
+.prow .ph{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}.prow.off{opacity:.6}
+button.del{min-height:34px;padding:0 12px;font-size:14px;background:transparent;color:#a4485a;border-color:#a4485a}
+.box.fold>h2{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none}
+.box.fold>h2::after{content:'\2212';flex:none;width:32px;height:32px;border-radius:50%;background:var(--teal);color:var(--peach);display:grid;place-items:center;font:700 22px/1 Tajawal,sans-serif}
+.box.shut>h2::after{content:'+'}
+.box.shut>:not(h2){display:none!important}
 .prow b{align-self:center}
 .prow label{font-size:14px;font-weight:500}
 select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-height:46px;background:#fff;width:100%}
 .chk{display:flex!important;align-items:center;gap:6px;min-height:46px}.chk input{width:20px;min-height:0;height:20px}
-@media(max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow b{grid-column:1/-1}}
+@media(max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow .w2,.prow .w4{grid-column:1/-1}}
+@media(max-width:600px){
+ body{font-size:15px;line-height:1.6}header{padding:10px 14px}header img{width:36px;height:36px}h1{font-size:22px}
+ main{margin:14px auto;padding:0 10px}.box{padding:14px;gap:10px;border-radius:16px}main>.box+.box{margin-top:12px}
+ h2{font-size:18px}.box h3{font-size:15px;margin:8px 0 4px}.note{font-size:13px;margin:0}
+ .vis{gap:6px}.vis div{padding:6px 4px;border-radius:10px}.vis small{font-size:12px}.vis b{font-size:19px;line-height:1.3}
+ input,textarea,select{min-height:40px;padding:6px 10px;border-radius:10px}button{min-height:40px;padding:0 16px}
+ .units div{padding:4px 0;font-size:13px}.prow{padding:8px 0;gap:6px}.prow label,.mrow label{font-size:13px}.chk{min-height:40px}
+ .box.fold>h2::after{width:28px;height:28px;font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -103,9 +119,9 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
 
  <form class="box" id="prodBox" hidden>
   <h2>المنتجات</h2>
-  <p class="note">لكل منتج: متوفر، نفد، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة، والتكلفة (ما تطلع للعملاء). اكتبي المخزون لكل منتج وباقة. يطلع للعملاء «المتبقي في المخزون»، وينقص بروحه مع كل طلب ينرسل، ولما يوصل صفر يطلع «نفد». لو خليتي المخزون فاضي، ما يطلع رقم ولا ينقص.</p>
+  <p class="note">تقدرين تغيرين اسم كل منتج وسعره ووصفه، وتخفينه من الموقع، أو تضيفين منتج جديد. ولكل منتج: متوفر أو نفد، والمخزون، وخصم بالنسبة، والتكلفة (ما تطلع للعملاء). اكتبي المخزون لكل منتج وباقة. يطلع للعملاء «المتبقي في المخزون»، وينقص بروحه مع كل طلب ينرسل، ولما يوصل صفر يطلع «نفد». لو خليتي المخزون فاضي، ما يطلع رقم ولا ينقص.</p>
   <div id="prodRows"></div>
-  <button type="submit">حفظ المنتجات</button>
+  <div class="row"><button type="button" class="sec" id="addProd">+ إضافة منتج</button><button type="submit">حفظ المنتجات</button></div>
   <p class="msg" id="prMsg"></p>
  </form>
 </main>
@@ -149,6 +165,7 @@ else {
   const COST0 = { a5: 4.9, a6: 3.2, digi: 0, wall: 0.8, stk: 0.8, pa5: 6.5, pa6: 4.8 };
   const loadCosts = async () => { try { const s = await getDoc(cref); return s.exists() ? { ...COST0, ...(s.data().items || {}) } : { ...COST0 }; } catch { return { ...COST0 }; } };
   const loadSales = async () => {
+    if (!catalog) { try { await loadCatalog(); } catch {} }
     $("vMsg").textContent = "";
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date()), mon = day.slice(0, 7);
     let snap; try { snap = await getDocs(collection(db, "orders")); } catch { $("vMsg").textContent = "ما قدرت أقرأ المبيعات. تأكدي إنش نشرتي قواعد Firestore الجديدة."; $("vMsg").className = "msg bad"; return; }
@@ -187,7 +204,8 @@ else {
   });
   onAuthStateChanged(auth, user => { const admin = user && user.email === ADMIN_EMAIL; $("codeBox").hidden = !admin; if (admin) loadCode(); });
   const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, pa5: 11.5, pa6: 10 };
-  $("mQty").innerHTML = Object.keys(NAMES).map(id => `<label>${NAMES[id]}<input id="q-${id}" type="number" min="0" max="50" inputmode="numeric" placeholder="0"></label>`).join("");
+  const renderManual = () => { $("mQty").innerHTML = ""; for (const id of Object.keys(NAMES)) { const l = document.createElement("label"); l.append(NAMES[id]); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); $("mQty").append(l); } };
+  renderManual();
   $("mDate").value = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date());
   $("mSave").onclick = async () => {
     const say = (t, ok) => { $("mMsg").textContent = t; $("mMsg").className = "msg " + (ok ? "ok" : "bad"); };
@@ -206,27 +224,92 @@ else {
     } catch { say("ما انضاف. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   };
   onAuthStateChanged(auth, user => { const admin = user && user.email === ADMIN_EMAIL; $("visBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
-  const PR = [["a5","المفكرة المطبوعة A5"],["a6","المفكرة المطبوعة A6"],["digi","النسخة الرقمية"],["wall","تقويم حائط A3"],["stk","ورقة ملصقات A5"],["pa5","باقة A5"],["pa6","باقة A6"]];
+  /* المنتجات: الاسم والسعر والوصف والإخفاء من صفحة المسؤولين، والأسعار الأصلية لو ما انحفظ شي */
+  const DEF = {
+    a5: { name: "المفكرة المطبوعة A5", price: 8.5, text: "السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين. ويجي معها 3 فواصل." },
+    a6: { name: "المفكرة المطبوعة A6", price: 7, text: "نفس أقسام المفكرة بحجم أصغر A6، بنفس الترتيب: ثلاث أيام في صفحة، والجمعة لحالها. ويجي معها 3 فواصل." },
+    digi: { name: "النسخة الرقمية للتابلت والآيباد", price: 2.5, text: "ملف PDF بروابط، بمقاس الآيباد أو تابلت سامسونج. صفحة كاملة لكل يوم، وتشتغل في GoodNotes وNotability وSamsung Notes." },
+    wall: { name: "تقويم حائط 2027 A3", price: 3, text: "السنة كاملة في لوحة وحدة: 12 شهر مع الأشهر الهجرية، الأسبوع يبدأ من السبت، ومكان لعنوان سنتكم." },
+    stk: { name: "ورقة ملصقات A5", price: 1.5, text: "ملصقات بألوان المفكرة: يومي، أسبوعي، شهري، مهام اليوم، مذاكرة، اختبار، موعد، ملاحظات وغيرها." },
+    pa5: { name: "باقة A5", price: 11.5, text: "", pack: 1 },
+    pa6: { name: "باقة A6", price: 10, text: "", pack: 1 }
+  };
+  const IMGS = [["cover","غلاف المفكرة"],["three-days","ثلاث أيام في صفحة"],["ipad-day","النسخة الرقمية"],["wall","تقويم الحائط"],["stickers","الملصقات"],["bookmarks","الفواصل"],["hero","المفكرة مع صفحاتها"],["month","صفحة الشهر"],["week-goals","أهداف الأسبوع"],["year","تقويم السنة"]];
   const pref = doc(db, "settings", "products");
-  $("prodRows").innerHTML = PR.map(([id, n]) => `<div class="prow"><b>${n}</b><label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفد</option></select></label><label id="lw-${id}">المخزون<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label><label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label><label>التكلفة ر.ع<input id="c-${id}" type="number" min="0" max="999" step="0.001" inputmode="decimal"></label><label class="chk"><input id="b-${id}" type="checkbox"> الأكثر مبيعاً</label></div>`).join("");
-    onAuthStateChanged(auth, async user => {
-    const admin = user && user.email === ADMIN_EMAIL; $("prodBox").hidden = !admin; if (!admin) return;
+  let ROWS = [];
+  const rowHTML = (id, x, custom) => `<div class="prow" id="row-${id}" data-id="${id}"${custom ? ' data-custom="1"' : ""}>
+    <div class="ph"><b id="t-${id}"></b>${custom ? `<button type="button" class="del" data-del="${id}">حذف المنتج</button>` : ""}</div>
+    <label class="w2">الاسم<input id="n-${id}" maxlength="60"></label>
+    <label>السعر ر.ع<input id="p-${id}" type="number" min="0.1" max="999" step="0.001" inputmode="decimal"></label>
+    <label>التكلفة ر.ع<input id="c-${id}" type="number" min="0" max="999" step="0.001" inputmode="decimal"></label>
+    <label class="w4">الوصف${x.pack ? " (لو خليتيه فاضي يطلع الوصف التلقائي)" : ""}<textarea id="x-${id}" maxlength="300" rows="2"></textarea></label>
+    ${custom ? `<label class="w2">الصورة<select id="i-${id}">${IMGS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label>` : ""}
+    <label>الحالة<select id="s-${id}"><option value="available">متوفر</option><option value="soldout">نفد</option></select></label>
+    <label>المخزون<input id="l-${id}" type="number" min="0" max="999" inputmode="numeric"></label>
+    <label>خصم %<input id="d-${id}" type="number" min="0" max="90" inputmode="numeric"></label>
+    <label class="chk"><input id="b-${id}" type="checkbox"> الأكثر مبيعاً</label>
+    <label class="chk"><input id="h-${id}" type="checkbox"> مخفي</label>
+  </div>`;
+  const fillRow = (id, x, it, cs, left) => {
+    const o = it[id] || {};
+    $("n-" + id).value = o.name || x.name || ""; $("p-" + id).value = typeof o.price === "number" ? o.price : (x.price ?? "");
+    $("x-" + id).value = o.text || x.text || ""; $("c-" + id).value = cs[id] ?? "";
+    $("s-" + id).value = o.status === "soldout" ? "soldout" : "available"; $("d-" + id).value = o.discount || "";
+    $("b-" + id).checked = !!o.best; $("h-" + id).checked = !!o.hidden; $("l-" + id).value = left ?? "";
+    if ($("i-" + id)) $("i-" + id).value = o.img || "cover";
+    const t = () => { $("t-" + id).textContent = $("n-" + id).value || "منتج جديد"; $("row-" + id).classList.toggle("off", $("h-" + id).checked); };
+    $("n-" + id).oninput = t; $("h-" + id).onchange = t; t();
+  };
+  $("prodRows").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; const id = b.dataset.del;
+    if (!confirm("تبين تحذفين «" + ($("n-" + id).value || "المنتج") + "»؟ ينحذف بعد ما تضغطين حفظ المنتجات.")) return;
+    $("row-" + id).remove(); ROWS = ROWS.filter(r => r !== id); });
+  $("addProd").onclick = () => { const id = "x" + Date.now().toString(36).slice(-8);
+    $("prodRows").insertAdjacentHTML("beforeend", rowHTML(id, {}, true)); ROWS.push(id);
+    fillRow(id, { name: "", price: "", text: "" }, {}, {}, ""); $("n-" + id).focus(); };
+  let catalog = null;
+  const loadCatalog = async () => {
     const s = await getDoc(pref); const it = s.exists() ? (s.data().items || {}) : {};
-    const cs = await loadCosts(); for (const [id] of PR) $("c-" + id).value = cs[id] ?? "";
-    for (const [id] of PR) { const x = it[id] || {}; $("s-" + id).value = x.status === "soldout" ? "soldout" : "available"; $("d-" + id).value = x.discount || ""; $("b-" + id).checked = !!x.best; const st = await getDoc(doc(db, "stock", id)); $("l-" + id).value = st.exists() ? st.data().left : ""; }
+    for (const id of Object.keys(DEF)) { const o = it[id] || {}; NAMES[id] = o.name || DEF[id].name; BASE[id] = typeof o.price === "number" ? o.price : DEF[id].price; }
+    for (const [id, o] of Object.entries(it)) if (o && o.custom) { NAMES[id] = o.name || id; BASE[id] = +o.price || 0; }
+    renderManual(); catalog = it; return it;
+  };
+  onAuthStateChanged(auth, async user => {
+    const admin = user && user.email === ADMIN_EMAIL; $("prodBox").hidden = !admin; if (!admin) return;
+    const it = await loadCatalog(); const cs = await loadCosts();
+    const ids = [...Object.keys(DEF), ...Object.keys(it).filter(id => it[id] && it[id].custom && /^x[a-z0-9]{1,14}$/.test(id))];
+    $("prodRows").innerHTML = ids.map(id => rowHTML(id, DEF[id] || {}, !DEF[id])).join(""); ROWS = ids;
+    for (const id of ids) { const st = await getDoc(doc(db, "stock", id)).catch(() => null); fillRow(id, DEF[id] || {}, it, cs, st && st.exists() ? st.data().left : ""); }
+    loadSales();
   });
   $("prodBox").addEventListener("submit", async e => {
     e.preventDefault(); const items = {}, stock = {}, costs = {};
-    for (const [id, n] of PR) {
-      const st = $("s-" + id).value, lraw = $("l-" + id).value.trim(), left = Math.floor(+lraw || 0), dis = Math.floor(+$("d-" + id).value || 0);
-      if (dis < 0 || dis > 90) { $("prMsg").textContent = "الخصم لـ " + n + " لازم يكون من 0 لين 90."; $("prMsg").className = "msg bad"; return; }
-      const craw = $("c-" + id).value.trim(), cv = +craw;
-      if (craw !== "" && !(cv >= 0 && cv <= 999)) { $("prMsg").textContent = "التكلفة لـ " + n + " لازم تكون رقم من 0."; $("prMsg").className = "msg bad"; return; }
-      costs[id] = craw === "" ? 0 : Math.round(cv * 1000) / 1000;
-      items[id] = { status: st, discount: dis, best: $("b-" + id).checked }; if (lraw !== "") stock[id] = Math.max(0, Math.min(999, left));
+    const bad = t => { $("prMsg").textContent = t; $("prMsg").className = "msg bad"; };
+    for (const id of ROWS) {
+      const custom = !DEF[id], name = $("n-" + id).value.trim(), price = Math.round(+$("p-" + id).value * 1000) / 1000, text = $("x-" + id).value.trim();
+      const lraw = $("l-" + id).value.trim(), dis = Math.floor(+$("d-" + id).value || 0), craw = $("c-" + id).value.trim(), cv = +craw;
+      const label = name || (DEF[id] || {}).name || "المنتج الجديد";
+      if (!name) return bad("اكتبي اسم " + label + ".");
+      if (!(price > 0 && price < 1000)) return bad("اكتبي سعر " + label + " (رقم أكبر من صفر).");
+      if (dis < 0 || dis > 90) return bad("الخصم لـ " + label + " لازم يكون من 0 لين 90.");
+      if (craw !== "" && !(cv >= 0 && cv <= 999)) return bad("التكلفة لـ " + label + " لازم تكون رقم من 0.");
+      const o = { status: $("s-" + id).value, discount: dis, best: $("b-" + id).checked, hidden: $("h-" + id).checked, price };
+      if (custom || name !== DEF[id].name) o.name = name;
+      if (custom || (text && text !== DEF[id].text)) o.text = text;
+      if (custom) { o.custom = true; o.img = $("i-" + id).value; }
+      items[id] = o; costs[id] = craw === "" ? 0 : Math.round(cv * 1000) / 1000;
+      if (lraw !== "") stock[id] = Math.max(0, Math.min(999, Math.floor(+lraw || 0)));
     }
-    try { const b = writeBatch(db); b.set(pref, { items, updatedAt: serverTimestamp() }); b.set(cref, { items: costs, updatedAt: serverTimestamp() }); for (const id in stock) b.set(doc(db, "stock", id), { left: stock[id] }); await b.commit(); loadSales(); $("prMsg").textContent = "انحفظت المنتجات."; $("prMsg").className = "msg ok"; }
-    catch { $("prMsg").textContent = "ما انحفظت. تأكدي من قواعد Firestore."; $("prMsg").className = "msg bad"; }
+    try { const b = writeBatch(db); b.set(pref, { items, updatedAt: serverTimestamp() }); b.set(cref, { items: costs, updatedAt: serverTimestamp() }); for (const id in stock) b.set(doc(db, "stock", id), { left: stock[id] }); await b.commit(); await loadCatalog(); loadSales(); $("prMsg").textContent = "انحفظت المنتجات."; $("prMsg").className = "msg ok"; }
+    catch { bad("ما انحفظت. تأكدي من قواعد Firestore."); }
+  });
+  /* كل قسم ينطوي بـ − ويفتح بـ + */
+  document.querySelectorAll("main > .box:not(#loginBox)").forEach(box => {
+    const h = box.querySelector(":scope > h2"); if (!h) return;
+    box.classList.add("fold"); if (box.id !== "visBox") box.classList.add("shut");
+    h.setAttribute("role", "button"); h.tabIndex = 0;
+    const sync = () => h.setAttribute("aria-expanded", String(!box.classList.contains("shut")));
+    const flip = () => { box.classList.toggle("shut"); sync(); };
+    h.addEventListener("click", flip); h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }); sync();
   });
 }
 </script>
