@@ -217,7 +217,7 @@ else {
     const snaps = await Promise.all(ids.map(id => getDoc(doc(db, "visits", id)).catch(() => null)));
     snaps.forEach((s, i) => { $(out[i]).textContent = s && s.exists() ? (s.data().n || 0) : 0; });
   };
-  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", fsl: "فاصل", bqp: "مذكرة سورة البقرة المطبوعة", bqd: "مذكرة سورة البقرة الرقمية", pa5: "باقة A5", pa6: "باقة A6" };
+  const NAMES = { a5: "المفكرة المطبوعة A5", a6: "المفكرة المطبوعة A6", digi: "النسخة الرقمية", wall: "تقويم حائط A3", stk: "ورقة ملصقات A5", fsl: "فاصل", bqp: "مذكرة سورة البقرة المطبوعة A5", bqd: "مذكرة سورة البقرة الرقمية", adkp: "مذكرة الأذكار المطبوعة A5", adkd: "مذكرة الأذكار الإلكترونية", pa5: "باقة A5", pa6: "باقة A6" };
   const r3 = n => String(Math.round(n * 1000) / 1000);
   const TRK = [["r", "استلمنا الطلب"], ["p", "انطبع الطلب"], ["g", "انرسلت النسخة الرقمية"], ["s", "انشحن الطلب"], ["d", "وصل الطلب"]];
   const aref = doc(db, "settings", "announce");
@@ -312,8 +312,8 @@ else {
     catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   });
   onAdmin((user, admin) => { $("codeBox").hidden = !admin; if (admin) loadCode(); });
-  const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, fsl: 0.2, bqp: 6, bqd: 3, pa5: 11.5, pa6: 10 };
-  const BULK = { bqp: { over: 12, price: 5 } };
+  const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, fsl: 0.2, bqp: 6, bqd: 3, adkp: 6, adkd: 3, pa5: 11.5, pa6: 10 };
+  const BULK = { bqp: { over: 12, price: 5 }, adkp: { over: 12, price: 0 } };
   const renderManual = () => { $("mQty").innerHTML = ""; for (const id of Object.keys(NAMES)) { const l = document.createElement("label"); l.append(NAMES[id]); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); $("mQty").append(l); } };
   renderManual();
   $("mDate").value = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date());
@@ -342,12 +342,14 @@ else {
     wall: { name: "تقويم حائط 2027 A3", price: 3, text: "السنة كاملة في لوحة وحدة: 12 شهر مع الأشهر الهجرية، الأسبوع يبدأ من السبت، ومكان لعنوان سنتكم." },
     stk: { name: "ورقة ملصقات A5", price: 1.5, text: "ملصقات بألوان المفكرة: يومي، أسبوعي، شهري، مهام اليوم، مذاكرة، اختبار، موعد، ملاحظات وغيرها." },
     fsl: { name: "فاصل", price: 0.2, text: "فاصل واحد من فواصل مفكرة 2027، والسعر لفاصل واحد وليس الثلاث اللي في الصورة. المفكرة المطبوعة يجي معها 3 فواصل، وهذا لو تبون فاصل زيادة." },
-    bqp: { name: "مذكرة حفظ سورة البقرة المطبوعة", price: 6, bulk: 1, text: "خطة 15 أسبوع لحفظ سورة البقرة كاملة. من الأحد للخميس صفحة حفظ لكل يوم، فيها الآيات مكتوبة، وتفسيرها، وخارطة ذهنية، وتكرار الآيات مع كل صلاة. والجمعة والسبت للمراجعة والتثبيت." },
+    bqp: { name: "مذكرة حفظ سورة البقرة المطبوعة A5", price: 6, bulk: 1, text: "خطة 15 أسبوع لحفظ سورة البقرة كاملة. من الأحد للخميس صفحة حفظ لكل يوم، فيها الآيات مكتوبة، وتفسيرها، وخارطة ذهنية، وتكرار الآيات مع كل صلاة. والجمعة والسبت للمراجعة والتثبيت." },
     bqd: { name: "مذكرة حفظ سورة البقرة الرقمية", price: 3, text: "نفس مذكرة حفظ سورة البقرة ملف PDF، تكتبون عليه في التابلت أو الآيباد. خطة 15 أسبوع بصفحة حفظ لكل يوم، وأيام للمراجعة والتثبيت." },
+    adkp: { name: "مذكرة الأذكار المطبوعة A5", price: 6, bulk: 1, text: "مذكرة يومية للأذكار لخمس أسابيع: لكل يوم صفحتين فيها جدول الأذكار من الفجر لين قبل النوم، ومتابعة الصلوات، والاستغفار والتسبيح والتحميد والتكبير. وفي أولها معاني المفاهيم ودلالاتها، والأذكار والرقية الشرعية للفهم والعلم عن سماحة الشيخ أحمد بن حمد الخليلي، وجدول للأذكار والأعمال اليومية، والحصن الشامل لكل أسبوع." },
+    adkd: { name: "مذكرة الأذكار الإلكترونية", price: 3, text: "نفس مذكرة الأذكار ملف PDF، تكتبون عليه في التابلت أو الآيباد. لكل يوم صفحتين لخمس أسابيع، مع الأذكار والحصن الشامل." },
     pa5: { name: "باقة A5", price: 11.5, text: "", pack: 1 },
     pa6: { name: "باقة A6", price: 10, text: "", pack: 1 }
   };
-  const IMGS = [["cover","غلاف المفكرة"],["bq-cover","غلاف مذكرة سورة البقرة"],["bq-day","صفحة يوم من مذكرة سورة البقرة"],["bq-plan","جدول خطة سورة البقرة"],["three-days","ثلاث أيام في صفحة"],["ipad-day","النسخة الرقمية"],["wall","تقويم الحائط"],["stickers","الملصقات"],["bookmarks","الفواصل"],["hero","المفكرة مع صفحاتها"],["month","صفحة الشهر"],["week-goals","أهداف الأسبوع"],["year","تقويم السنة"]];
+  const IMGS = [["cover","غلاف المفكرة"],["bq-cover","غلاف مذكرة سورة البقرة"],["bq-day","صفحة يوم من مذكرة سورة البقرة"],["bq-plan","جدول خطة سورة البقرة"],["adk-cover","غلاف مذكرة الأذكار"],["adk-day","صفحة يوم من مذكرة الأذكار"],["three-days","ثلاث أيام في صفحة"],["ipad-day","النسخة الرقمية"],["wall","تقويم الحائط"],["stickers","الملصقات"],["bookmarks","الفواصل"],["hero","المفكرة مع صفحاتها"],["month","صفحة الشهر"],["week-goals","أهداف الأسبوع"],["year","تقويم السنة"]];
   const pref = doc(db, "settings", "products");
   let ROWS = [];
   const rowHTML = (id, x, custom) => `<div class="prow" id="row-${id}" data-id="${id}"${custom ? ' data-custom="1"' : ""}>
@@ -371,7 +373,7 @@ else {
     $("s-" + id).value = o.status === "soldout" ? "soldout" : "available"; $("d-" + id).value = o.discount || "";
     $("b-" + id).checked = !!o.best; $("h-" + id).checked = !!o.hidden; $("l-" + id).value = left ?? "";
     if ($("i-" + id)) $("i-" + id).value = o.img || "cover";
-    if ($("bp-" + id)) { $("bp-" + id).value = typeof o.bulkPrice === "number" ? o.bulkPrice : (BULK[id] || {}).price ?? ""; $("bo-" + id).value = o.bulkOver || (BULK[id] || {}).over || ""; }
+    if ($("bp-" + id)) { $("bp-" + id).value = typeof o.bulkPrice === "number" ? o.bulkPrice : (BULK[id] || {}).price || ""; $("bo-" + id).value = o.bulkOver || (BULK[id] || {}).over || ""; }
     const t = () => { $("t-" + id).textContent = $("n-" + id).value || "منتج جديد"; $("row-" + id).classList.toggle("off", $("h-" + id).checked); };
     $("n-" + id).oninput = t; $("h-" + id).onchange = t; t();
   };
