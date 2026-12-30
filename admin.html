@@ -174,9 +174,10 @@ else {
     const c = { d: 0, m: 0, t: 0 }, g = { d: 0, m: 0, t: 0 }, pf = { d: 0, m: 0, t: 0 }, units = {}, rev = {}, prof = {};
     snap.forEach(x => { const o = x.data(), v = +o.goods || 0, dt = String(o.date || "");
       let op = 0;
-      (o.items || []).forEach(i => { const q = +i.q || 0, pr = +i.p || 0, k = (pr - (cost[i.id] || 0)) * q;
+      /* خصم الكود ينقسم على منتجات الطلب حسب سعرها، عشان مبيعات وربح كل منتج تكون باللي انحصل فعلاً */
+      const gross = (o.items || []).reduce((t, i) => t + (+i.p || 0) * (+i.q || 0), 0), r = gross > 0 ? Math.max(0, gross - (+o.disc || 0)) / gross : 1;
+      (o.items || []).forEach(i => { const q = +i.q || 0, pr = (+i.p || 0) * r, k = (pr - (cost[i.id] || 0)) * q;
         units[i.id] = (units[i.id] || 0) + q; rev[i.id] = (rev[i.id] || 0) + pr * q; prof[i.id] = (prof[i.id] || 0) + k; op += k; });
-      op -= +o.disc || 0;
       c.t++; g.t += v; pf.t += op; if (dt.startsWith(mon)) { c.m++; g.m += v; pf.m += op; } if (dt === day) { c.d++; g.d += v; pf.d += op; } });
     const list = []; snap.forEach(x => list.push(x.data())); list.sort((a, b) => (+b.n || 0) - (+a.n || 0));
     $("lastOrders").innerHTML = "";
