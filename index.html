@@ -82,6 +82,14 @@ section.band{padding:64px 0}
 .thumbs{display:flex;gap:10px;align-items:flex-end}
 .thumbs img{height:96px;width:auto;border-radius:6px;box-shadow:0 6px 14px -8px rgba(60,40,70,.45)}
 
+.faq{display:grid;gap:10px;margin-top:24px;max-width:760px}
+.faq details{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:0 18px}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-weight:700;font-size:17px;color:var(--purple)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;line-height:1;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--soft);font-size:16px;padding:0 0 14px}
+.faq a{color:var(--purple);font-weight:700}
 .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 28px;margin-top:30px}
 .part{border-top:2px dashed var(--line);padding-top:12px}
 .part h3{color:var(--purple);margin-bottom:4px}
@@ -289,7 +297,7 @@ h3{font-size:16px}
 .stepper button{width:34px;height:34px;font-size:18px}
 .stepper output{width:22px;font-size:14px}
 .stepper.big output{width:28px;font-size:15px}
-.parts{gap:10px 18px;margin-top:18px}.part p{font-size:14px}
+.faq summary{font-size:15px;padding:12px 0}.faq p{font-size:14px}.parts{gap:10px 18px;margin-top:18px}.part p{font-size:14px}
 .diff{gap:10px;margin-top:18px}.diff div{padding:12px 14px;font-size:14px}
 .strip{gap:12px}.strip figure{flex-basis:46vw}.strip figcaption{font-size:13px}
 .gnav button{width:40px;height:40px;font-size:18px}
@@ -323,7 +331,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
  <a class="brand" href="#top"><img src="img/logo.png" width="44" height="44" alt="شعار jana dz shop">مفكرة 2027</a>
  <div class="hrow">
   <button type="button" class="cartbtn" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg><span id="cartCount" hidden>0</span></button>
-  <nav aria-label="أقسام الصفحة"><a href="#products">المنتجات</a><a href="#packs">الباقات</a><a href="#inside">داخل المفكرة</a></nav>
+  <nav aria-label="أقسام الصفحة"><a href="#products">المنتجات</a><a href="#packs">الباقات</a><a href="#inside">داخل المفكرة</a><a href="#faq">أسئلة شائعة</a></nav>
  </div>
 </div></header>
 
@@ -371,6 +379,20 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
  </div>
 </div></section>
 
+<section class="band paper" id="faq"><div class="wrap">
+ <h2>أسئلة شائعة</h2>
+ <div class="faq">
+  <details><summary>كم يوم يوصل الطلب داخل عمان؟</summary><p>خلال 3 إلى 7 أيام بعد التحويل.</p></details>
+  <details><summary>كيف يوصل الطلب داخل عمان؟</summary><p>عن طريق شركة جيناكم: الاستلام من مكتب جيناكم بـ 1 ر.ع، والتوصيل للموقع (بيت أو شقة أو مكتب) بـ 2 ر.ع. مبلغ التوصيل ينعطى لشركة التوصيل.</p></details>
+  <details><summary>أطلب من دول الخليج؟</summary><p>الطلب من الإمارات والسعودية وقطر والبحرين والكويت يكون عن طريق دايركت انستجرام. <a href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">راسلونا على انستجرام</a>.</p></details>
+  <details><summary>كيف توصل النسخة الرقمية؟</summary><p>توصلكم على الواتساب فور التأكد من التحويل.</p></details>
+  <details><summary>النسخة الرقمية تشتغل على أي تطبيق؟</summary><p>تشتغل على كل التطبيقات.</p></details>
+  <details><summary>أقدر أستبدل أو أرجع المنتج؟</summary><p>لا، ما فيه استبدال ولا استرجاع.</p></details>
+  <details><summary>أقدر أكتب اسمي أو اسم اللي بهديه على المفكرة؟</summary><p>نعم، بس بيزيد المبلغ. <a href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">راسلونا على انستجرام</a>.</p></details>
+  <details><summary>أقدر أطلب كمية كبيرة لهدايا أو لجهة؟</summary><p>إيوا، <a href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">راسلونا على انستجرام</a>.</p></details>
+  <details><summary>ما وصلني إيميل التأكيد، وش أسوي؟</summary><p><a href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">راسلونا على انستجرام</a>.</p></details>
+ </div>
+</div></section>
 
 </main>
 <div class="ck" id="ck" role="dialog" aria-modal="true" aria-labelledby="ckTitle" hidden>
