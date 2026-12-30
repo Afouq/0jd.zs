@@ -30,7 +30,7 @@ button.sec{background:transparent;color:var(--teal)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
-.units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}.units select.trk{width:auto;min-height:36px;padding:4px 10px;font-size:14px;margin:0}.units select.trk.ok{outline:2px solid #3a7d4f}.box h3{font-size:17px;margin:14px 0 8px}
+.units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}#unitRows div{flex-wrap:nowrap;align-items:baseline}#unitRows div>span{flex:1 1 auto;min-width:0}#unitRows div>b{flex:none;white-space:nowrap}.units select.trk{width:auto;min-height:36px;padding:4px 10px;font-size:14px;margin:0}.units select.trk.ok{outline:2px solid #3a7d4f}.box h3{font-size:17px;margin:14px 0 8px}
 .manual{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.manual summary{cursor:pointer;font-weight:700}.mrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mrow label{display:grid;gap:4px;font-size:14px}.mrow input,.mrow select{width:130px}
 .vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.vis small{display:block;color:var(--soft)}.vis b{font-size:28px;color:var(--teal)}
 .prow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line)}
@@ -95,12 +95,17 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   <h3>الربح (ر.ع)</h3>
   <div class="vis"><div><small>اليوم</small><b id="pToday">0</b></div><div><small>هذا الشهر</small><b id="pMonth">0</b></div><div><small>من البداية</small><b id="pTotal">0</b></div></div>
   <p class="note">المبيعات سعر البيع بعد الخصم، بدون رسوم التوصيل. الربح هو المبيعات ناقص التكلفة اللي تكتبينها تحت في المنتجات. ما تشمل تكلفة الفاصل والتغليف إلا لو زدتيها على التكلفة.</p>
-  <h3>كل منتج (من البداية)</h3>
-  <div id="unitRows" class="units"></div>
-  <h3>آخر الطلبات المحسوبة</h3>
-  <div id="lastOrders" class="units"></div>
   <p class="msg" id="vMsg"></p>
   <button type="button" class="sec" id="vRefresh">تحديث</button>
+ </section>
+ <section class="box" id="unitBox" hidden>
+  <h2>كل منتج (من البداية)</h2>
+  <div id="unitRows" class="units"></div>
+ </section>
+ <section class="box" id="ordBox" hidden>
+  <h2>الطلبات الجديدة</h2>
+  <p class="note">آخر 20 طلب، وجنب كل طلب حالته اللي يشوفها العميل في «تتبع طلبكم».</p>
+  <div id="lastOrders" class="units"></div>
   <details class="manual"><summary>إضافة طلب ما انحسب</summary>
    <p class="note">للطلب اللي وصل على الإيميل وما طلع هنا. يتحسب بأسعار اليوم بعد الخصم، والمخزون ما يتغير.</p>
    <div class="mrow"><label>رقم الطلب<input id="mId" placeholder="jd000" dir="ltr"></label><label>التاريخ<input id="mDate" type="date"></label>
@@ -315,7 +320,7 @@ else {
       say("انضاف الطلب " + id + ".", true); Object.keys(NAMES).forEach(k => $("q-" + k).value = ""); $("mId").value = ""; loadSales();
     } catch { say("ما انضاف. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   };
-  onAdmin((user, admin) => { $("visBox").hidden = $("visitBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
+  onAdmin((user, admin) => { $("visBox").hidden = $("visitBox").hidden = $("unitBox").hidden = $("ordBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
   /* المنتجات: الاسم والسعر والوصف والإخفاء من صفحة المسؤولين، والأسعار الأصلية لو ما انحفظ شي */
   const DEF = {
     a5: { name: "المفكرة المطبوعة A5", price: 8.5, text: "السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين. ويجي معها 3 فواصل." },
