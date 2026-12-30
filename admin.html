@@ -138,7 +138,7 @@ else {
   const r3 = n => String(Math.round(n * 1000) / 1000);
   /* التكلفة: مخفية عن العملاء، المسؤولة بس تقرأها */
   const cref = doc(db, "private", "costs");
-  const COST0 = { a5: 12, a6: 5.5, digi: 0, wall: 0.8, stk: 0.8, pa5: 13.6, pa6: 7.1 };
+  const COST0 = { a5: 4.9, a6: 3.2, digi: 0, wall: 0.8, stk: 0.8, pa5: 6.5, pa6: 4.8 };
   const loadCosts = async () => { try { const s = await getDoc(cref); return s.exists() ? { ...COST0, ...(s.data().items || {}) } : { ...COST0 }; } catch { return { ...COST0 }; } };
   const loadSales = async () => {
     $("vMsg").textContent = "";
