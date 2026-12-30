@@ -114,7 +114,7 @@ legend{font-weight:700;color:var(--purple);padding:0 8px}
 .stepper output{width:28px;text-align:center;font-weight:700}
 .ototal{display:flex;align-items:baseline;gap:8px;font-size:18px}
 .ototal small{color:var(--soft);font-size:15px}
-.codebox{margin:12px 0 6px;display:grid;gap:6px}.codebox label{font-weight:700}.crow{display:flex;gap:8px}.crow input{flex:1;min-width:0}.crow .btn{min-height:44px;padding:0 18px}.cmsg{margin:0;font-size:14px;color:var(--soft)}.cmsg.ok{color:#476b40}.cmsg.bad{color:#8e3b4b}
+.codebox{margin:12px 0 6px;display:grid;gap:6px}.codebox label{font-weight:700}.crow{display:flex;gap:8px;align-items:stretch}.crow input{flex:1;min-width:0;min-height:40px;padding:6px 12px}.crow .btn{min-height:40px;padding:0 16px;font-size:15px;flex:none}.cmsg{margin:0;font-size:14px;color:var(--soft)}.cmsg.ok{color:#476b40}.cmsg.bad{color:#8e3b4b}
 .fee{margin:0;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .fee b{color:var(--teal)}
 .gulf{margin-top:18px;max-width:860px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--teal);color:#f3ebe3;border-radius:20px;padding:18px 22px}
@@ -252,7 +252,10 @@ footer p{margin-top:6px}
 .cdots button[aria-current="true"]{background:var(--teal);width:20px;border-radius:5px}
 .fasel{display:inline-block;margin:2px 0 4px;padding:2px 10px;border-radius:12px;background:#e9e1f5;color:#5a4a86;font-size:13px;font-weight:700}
 @media(max-width:600px){.cslide{aspect-ratio:1/1}.cnav{width:32px;height:32px;font-size:20px}.cslide figcaption{font-size:13px}}
-.dpick{border:1.5px solid var(--lav2);border-radius:16px;padding:10px 14px;margin:12px 0 0;display:grid;gap:6px}.dpick legend{font-weight:700;padding:0 6px}
+.dpick{border:1.5px solid var(--lav2);border-radius:16px;padding:8px 12px 12px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}.dpick legend{font-weight:700;padding:0 6px;font-size:15px}
+.dpick .opt{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--paper);cursor:pointer;font-size:15px}
+.dpick input{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--purple)}
+.dpick .opt:has(input:checked){border-color:var(--purple);background:var(--lav)}
 /* الجوال: أحجام أصغر */
 @media(max-width:600px){
 body{font-size:15px;line-height:1.6;background-size:18px 18px}
