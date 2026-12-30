@@ -555,11 +555,17 @@ const products=[
  {id:'uts',img:'ut-stk',tag:['ستكرز','t2'],name:'ستكرز الدراسة UTAS A5 (ورقتين)',price:'1.5',text:'ورقتين ستكرز للدراسة بحجم A5، بألوان المفكرة الدراسية لطلاب UTAS. السعر للورقتين.'},
  {id:'sqd',img:'sqv12',tag:['رقمية','t3'],name:'مفكرتي الدراسية لطلاب جامعة السلطان قابوس - ربيع 2027 الرقمية',price:'2',note:'النسخة توصلكم على الإيميل',digital:1,text:'نفس المفكرة الدراسية لفصل الربيع 2027 بتواريخ الفصل في جامعة السلطان قابوس، ملف PDF تكتبون عليه في التابلت أو الآيباد.'},
  {id:'sqw',img:'sq-wall',wide:1,tag:['للحائط','t2'],name:'تقويم حائط جامعة السلطان قابوس - ربيع 2027 A3',price:'2',text:'تقويم فصل الربيع 2027 بتواريخ الفصل في جامعة السلطان قابوس، في لوحة وحدة بحجم A3 للحائط.'},
- {id:'sqs',img:'sq-stk',tag:['ستكرز','t2'],name:'ستكرز الدراسة جامعة السلطان قابوس A5 (ورقتين)',price:'1.5',text:'ورقتين ستكرز للدراسة بحجم A5، بألوان المفكرة الدراسية لطلاب جامعة السلطان قابوس. السعر للورقتين.'}
+ {id:'sqs',img:'sq-stk',tag:['ستكرز','t2'],name:'ستكرز الدراسة جامعة السلطان قابوس A5 (ورقتين)',price:'1.5',text:'ورقتين ستكرز للدراسة بحجم A5، بألوان المفكرة الدراسية لطلاب جامعة السلطان قابوس. السعر للورقتين.'},
+ {id:'utn8',img:'ut-n8',tag:['نوت','t2'],name:'نوت To Do 8×8 سم لطلاب UTAS',price:'0.7',text:'نوت مربع 8×8 سم مكتوب عليه To Do، فيه مربعات صح للمهام وخلفية مربعات خفيفة. 50 ورقة تنقطع، بألوان المفكرة الدراسية لطلاب UTAS.'},
+ {id:'utn6',img:'ut-n6',tag:['نوت','t2'],name:'نوت مهام اليوم A6 لطلاب UTAS',price:'1',text:'نوت A6 «مهام اليوم» فيه مكان لليوم، ومربعات صح للمهام، وخانة «أهم مهمة اليوم». 50 ورقة تنقطع، بألوان المفكرة الدراسية لطلاب UTAS.'},
+ {id:'utn5',img:'ut-n5',tag:['نوت','t2'],name:'نوت ملاحظاتي A5 لطلاب UTAS',price:'1.6',text:'نوت A5 «ملاحظاتي» فيه مكان للتاريخ والمادة، وصفحة مربعات للكتابة. 50 ورقة تنقطع، بألوان المفكرة الدراسية لطلاب UTAS.'},
+ {id:'sqn8',img:'sq-n8',tag:['نوت','t2'],name:'نوت To Do 8×8 سم لطلاب جامعة السلطان قابوس',price:'0.7',text:'نوت مربع 8×8 سم مكتوب عليه To Do، فيه مربعات صح للمهام وخلفية مربعات خفيفة. 50 ورقة تنقطع، بألوان المفكرة الدراسية لطلاب جامعة السلطان قابوس.'},
+ {id:'sqn6',img:'sq-n6',tag:['نوت','t2'],name:'نوت مهام اليوم A6 لطلاب جامعة السلطان قابوس',price:'1',text:'نوت A6 «مهام اليوم» فيه مكان لليوم، ومربعات صح للمهام، وخانة «أهم مهمة اليوم». 50 ورقة تنقطع، بألوان المفكرة الدراسية لطلاب جامعة السلطان قابوس.'},
+ {id:'sqn5',img:'sq-n5',tag:['نوت','t2'],name:'نوت ملاحظاتي A5 لطلاب جامعة السلطان قابوس',price:'1.6',text:'نوت A5 «ملاحظاتي» فيه مكان للتاريخ والمادة، وصفحة مربعات للكتابة. 50 ورقة تنقطع، بألوان المفكرة الدراسية لطلاب جامعة السلطان قابوس.'}
 ];
 const DEFP=JSON.parse(JSON.stringify(products));
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const IMGS=['cover','three-days','ipad-day','ipad-month','wall','stickers','bookmarks','hero','reel-cover','month','week-goals','week-time','year','goals','habits','name','niyyat','hisn','jar','self','money','pixels','season','friday','doodle','bq-cover','bq-day','bq-plan','adk-cover','adk-day','rm-cover','rm-day','ut-cover','sq-cover'];
+const IMGS=['cover','three-days','ipad-day','ipad-month','wall','stickers','bookmarks','hero','reel-cover','month','week-goals','week-time','year','goals','habits','name','niyyat','hisn','jar','self','money','pixels','season','friday','doodle','bq-cover','bq-day','bq-plan','adk-cover','adk-day','rm-cover','rm-day','ut-cover','sq-cover','ut-n8','ut-n6','ut-n5','sq-n8','sq-n6','sq-n5'];
 const DEV=['digi','bqd','adkd','pkd','rmd','utd','sqd'],devIn=()=>DEV.some(id=>qty[id]>0);
 const DIGI=id=>!!((products.find(p=>p.id===id)||(typeof packs!=='undefined'&&packs.find(k=>k.id===id))||{}).digital);
 const bulkOf=id=>{const p=products.find(x=>x.id===id);return p&&p.bulk&&p.bulk.price>0&&p.bulk.over>0?p.bulk:null};
@@ -612,8 +618,8 @@ const items=[['المفكرة المطبوعة','#b8a9d9'],['تقويم حائط
 const packs=[{id:'pa5',n:'باقة A5',p:'11.5',img:'cover',of:'a5'},{id:'pa6',n:'باقة A6',p:'10',img:'three-days',of:'a6'},
  {id:'pkp',n:'باقة مذكرة حفظ سورة البقرة ومذكرة الأذكار المطبوعة A5',p:'10',img:'pk-print',parts:['bqp','adkp']},
  {id:'pkd',n:'باقة مذكرة حفظ سورة البقرة ومذكرة الأذكار الإلكترونية',p:'4',img:'pk-digi',parts:['bqd','adkd'],digital:1,note:'النسخة توصلكم على الإيميل'},
- {id:'utk',n:'باقة مفكرتي الدراسية لطلاب UTAS - ربيع 2027',p:'7.5',img:'ut-pack',parts:['utp','utw','uts'],text:'المفكرة الدراسية المطبوعة A5 (يجي معها فاصل) + تقويم حائط A3 + ستكرز الدراسة (ورقتين)',fasel:'يجي معها فاصل'},
- {id:'sqk',n:'باقة مفكرتي الدراسية لطلاب جامعة السلطان قابوس - ربيع 2027',p:'7.5',img:'sq-pack',parts:['sqp','sqw','sqs'],text:'المفكرة الدراسية المطبوعة A5 (يجي معها فاصل) + تقويم حائط A3 + ستكرز الدراسة (ورقتين)',fasel:'يجي معها فاصل'}];
+ {id:'utk',n:'باقة مفكرتي الدراسية لطلاب UTAS - ربيع 2027',p:'8',img:'ut-pack',parts:['utp','utw','uts','utn8','utn6'],text:'المفكرة الدراسية المطبوعة A5 (يجي معها فاصل) + تقويم حائط A3 + ستكرز الدراسة (ورقتين) + نوت To Do 8×8 سم + نوت مهام اليوم A6',fasel:'يجي معها فاصل'},
+ {id:'sqk',n:'باقة مفكرتي الدراسية لطلاب جامعة السلطان قابوس - ربيع 2027',p:'8',img:'sq-pack',parts:['sqp','sqw','sqs','sqn8','sqn6'],text:'المفكرة الدراسية المطبوعة A5 (يجي معها فاصل) + تقويم حائط A3 + ستكرز الدراسة (ورقتين) + نوت To Do 8×8 سم + نوت مهام اليوم A6',fasel:'يجي معها فاصل'}];
 const DEFK=JSON.parse(JSON.stringify(packs));
 const partsOf=k=>k.parts||[k.of,'wall','stk'];
 const wasOf=k=>partsOf(k).reduce((t,id)=>t+ +((products.find(x=>x.id===id)||{}).price||0),0);
