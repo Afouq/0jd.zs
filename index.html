@@ -114,6 +114,7 @@ legend{font-weight:700;color:var(--purple);padding:0 8px}
 .stepper output{width:28px;text-align:center;font-weight:700}
 .ototal{display:flex;align-items:baseline;gap:8px;font-size:18px}
 .ototal small{color:var(--soft);font-size:15px}
+.codebox{margin:12px 0 6px;display:grid;gap:6px}.codebox label{font-weight:700}.crow{display:flex;gap:8px}.crow input{flex:1;min-width:0}.crow .btn{min-height:44px;padding:0 18px}.cmsg{margin:0;font-size:14px;color:var(--soft)}.cmsg.ok{color:#476b40}.cmsg.bad{color:#8e3b4b}
 .fee{margin:0;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .fee b{color:var(--teal)}
 .gulf{margin-top:18px;max-width:860px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--teal);color:#f3ebe3;border-radius:20px;padding:18px 22px}
@@ -373,6 +374,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
   <form id="orderForm" class="oform" novalidate method="post" enctype="multipart/form-data"><input type="hidden" name="order_id" id="hOrder"><input type="hidden" name="items" id="hItems"><input type="hidden" name="total" id="hTotal"><input type="hidden" name="delivery" id="hDelivery"><input type="hidden" name="gift" id="hGift">
    <section class="stp" data-step="1">
     <div id="cartList"></div>
+    <div class="codebox"><label for="oCode">كود الخصم</label><div class="crow"><input id="oCode" autocomplete="off" dir="ltr" placeholder="اكتبوا الكود"><button type="button" class="btn sec" id="codeBtn">تطبيق</button></div><p class="cmsg" id="codeMsg" role="status"></p></div>
     <div class="ototal"><span>المجموع</span><b id="cartTotal">0</b><span>ر.ع</span><small>بدون التوصيل</small></div>
     <div class="gulf"><p><b>من دول الخليج؟</b> الطلب من الإمارات والسعودية وقطر والبحرين والكويت يكون عن طريق دايركت انستجرام.</p><a class="btn pri" href="https://www.instagram.com/0jd.zs/" target="_blank" rel="noopener">راسلونا في انستجرام</a></div>
     <fieldset id="digiSizeWrap" class="dpick" hidden><legend>النسخة الرقمية: تابلت أو آيباد؟</legend>
@@ -441,8 +443,8 @@ window.EMAILJS_CONFIG={
 <script>
 {
 const products=[
- {id:'a5',img:'cover',tag:['مطبوعة','t1'],name:'المفكرة المطبوعة A5',price:'8.5',text:'السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين. ويجي معها فاصل.',fasel:1},
- {id:'a6',img:'three-days',tag:['مطبوعة','t1'],name:'المفكرة المطبوعة A6',price:'7',text:'نفس أقسام المفكرة بحجم أصغر A6، بنفس الترتيب: ثلاث أيام في صفحة، والجمعة لحالها. ويجي معها فاصل.',fasel:1},
+ {id:'a5',img:'cover',tag:['مطبوعة','t1'],name:'المفكرة المطبوعة A5',price:'8.5',text:'السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين. ويجي معها 3 فواصل.',fasel:1},
+ {id:'a6',img:'three-days',tag:['مطبوعة','t1'],name:'المفكرة المطبوعة A6',price:'7',text:'نفس أقسام المفكرة بحجم أصغر A6، بنفس الترتيب: ثلاث أيام في صفحة، والجمعة لحالها. ويجي معها 3 فواصل.',fasel:1},
  {id:'digi',img:'ipad-day',tag:['رقمية','t3'],name:'النسخة الرقمية للتابلت والآيباد',price:'4',text:'ملف PDF بروابط، بمقاس الآيباد أو تابلت سامسونج. صفحة كاملة لكل يوم، وتشتغل في GoodNotes وNotability وSamsung Notes.'},
  {id:'wall',img:'wall',wide:1,tag:['للحائط','t2'],name:'تقويم حائط 2027 A3',price:'3',text:'السنة كاملة في لوحة وحدة: 12 شهر مع الأشهر الهجرية، الأسبوع يبدأ من السبت، ومكان لعنوان سنتكم.'},
  {id:'stk',img:'stickers',tag:['ملصقات','t2'],name:'ورقة ملصقات A5',price:'1.5',text:'ملصقات بألوان المفكرة: يومي، أسبوعي، شهري، مهام اليوم، مذاكرة، اختبار، موعد، ملاحظات وغيرها.'}
@@ -457,14 +459,14 @@ const leftOf=id=>Math.max(0,Math.floor(stOf(id).left||0));
 const maxOf=id=>stOf(id).status==='soldout'?0:hasStock(id)?Math.min(20,leftOf(id)):20;
 const badge=id=>{const s=stOf(id),d=discOf(id);let b='';if(maxOf(id)===0)b+='<span class="st out">نفد</span>';else if(hasStock(id))b+=`<span class="st lim">المتبقي في المخزون: ${leftOf(id)}</span>`;if(d&&maxOf(id)>0)b+=`<span class="st disc">خصم ${d}%</span>`;return b?`<div class="sts">${b}</div>`:''};
 const priceHTML=(id,base)=>{const n=priceOf(id,base);return `<b>${fmt3(n)}</b><span>ر.ع</span>`+(n!==base?`<s>${fmt3(base)} ر.ع</s>`:'')};
-const cardHTML=(id,name,img,base,sub,fasel)=>{const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}"><div class="pimg"><img src="img/${img}.jpg" alt="${name}" loading="lazy">${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}</div><div class="pbody"><h3>${name}</h3>${fasel?'<span class="fasel">يجي معها فاصل</span>':''}<div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${sub}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
+const cardHTML=(id,name,img,base,sub,fasel)=>{const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}"><div class="pimg"><img src="img/${img}.jpg" alt="${name}" loading="lazy">${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}</div><div class="pbody"><h3>${name}</h3>${fasel?'<span class="fasel">يجي معها 3 فواصل</span>':''}<div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${sub}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
 const renderCards=()=>{document.getElementById('cards').innerHTML=products.map(p=>cardHTML(p.id,p.name,p.img,+p.price,p.text,p.fasel)).join('')};
 renderCards();
 
 const items=[['المفكرة المطبوعة','#b8a9d9'],['تقويم حائط 2027 A3','#d9a3ab'],['ورقة ملصقات A5','#a9c3a0']];
 const packs=[{id:'pa5',n:'باقة A5',p:'11.5',img:'cover',of:'a5'},{id:'pa6',n:'باقة A6',p:'10',img:'three-days',of:'a6'}];
 const wasOf=k=>[k.of,'wall','stk'].reduce((t,id)=>t+ +products.find(x=>x.id===id).price,0);
-const renderPacks=()=>{document.getElementById('packlist').innerHTML=packs.map(k=>cardHTML(k.id,k.n,k.img,+k.p,`المفكرة المطبوعة ${k.n.split(' ')[1]} (يجي معها فاصل) + تقويم حائط A3 + ورقة ملصقات A5${wasOf(k)>+k.p?`، بدل ${fmt3(wasOf(k))} ر.ع لو كل وحدة لحالها`:''}.`,1)).join('')};
+const renderPacks=()=>{document.getElementById('packlist').innerHTML=packs.map(k=>cardHTML(k.id,k.n,k.img,+k.p,`المفكرة المطبوعة ${k.n.split(' ')[1]} (يجي معها 3 فواصل) + تقويم حائط A3 + ورقة ملصقات A5${wasOf(k)>+k.p?`، بدل ${fmt3(wasOf(k))} ر.ع لو كل وحدة لحالها`:''}.`,1)).join('')};
 renderPacks();
 
 const parts=[
@@ -480,7 +482,7 @@ const parts=[
 document.getElementById('parts').innerHTML=parts.map(([h,t])=>`<div class="part"><h3>${h}</h3><p>${t}</p></div>`).join('');
 
 /* الكاروسيل */
-(()=>{const S=[['hero','غلاف المفكرة مع صفحات من داخلها'],['reel-cover','مفكرة 2027 للطباعة وللتابلت'],['three-days','ثلاث أيام في صفحة'],['week-goals','أهدافي هذا الأسبوع'],['month','أول الشهر ودعاؤه'],['ipad-day','النسخة الرقمية للآيباد والتابلت'],['wall','تقويم حائط 2027 A3'],['stickers','ورقة ملصقات A5'],['bookmarks','يجي مع المفكرة فاصل']];
+(()=>{const S=[['hero','غلاف المفكرة مع صفحات من داخلها'],['reel-cover','مفكرة 2027 للطباعة وللتابلت'],['three-days','ثلاث أيام في صفحة'],['week-goals','أهدافي هذا الأسبوع'],['month','أول الشهر ودعاؤه'],['ipad-day','النسخة الرقمية للآيباد والتابلت'],['wall','تقويم حائط 2027 A3'],['stickers','ورقة ملصقات A5'],['bookmarks','يجي مع المفكرة 3 فواصل']];
  const tr=document.getElementById('ctrack'),dots=document.getElementById('cdots');if(!tr)return;
  tr.innerHTML=S.map(([f,c],i)=>`<figure class="cslide" role="group" aria-label="${i+1} من ${S.length}"><img src="img/${f}.jpg" alt="${c}"${i?' loading="lazy"':''}><figcaption>${c}</figcaption></figure>`).join('');
  dots.innerHTML=S.map((x,i)=>`<button type="button" aria-label="صورة ${i+1}"></button>`).join('');
@@ -523,16 +525,28 @@ const OMAN=['عُمان','+968',8];
 const cty=()=>OMAN;
 const setCountry=()=>{const c=cty(),om=c[0]==='عُمان';document.querySelectorAll('#shipBox .om').forEach(x=>x.hidden=!om);
  $('phoneLbl').textContent=`رقم الهاتف (${c[2]} أرقام، ${c[1]})`;$('giftLbl').textContent=`رقم المُهدى له (${c[2]} أرقام، ${c[1]})`;for(const i of['oPhone','oGiftPhone'])$(i).maxLength=c[2]};
-const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}})),...packs.map(k=>({id:k.id,n:k.n,b:+k.p,s:'مفكرة مع فاصل + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}}))];
+const shop=[...products.map(p=>({id:p.id,n:p.name,b:+p.price,get p(){return priceOf(this.id,this.b)}})),...packs.map(k=>({id:k.id,n:k.n,b:+k.p,s:'مفكرة مع 3 فواصل + تقويم حائط + ملصقات',get p(){return priceOf(this.id,this.b)}}))];
 const qty={};shop.forEach(x=>qty[x.id]=0);
 window.PRODUCT_IDS=shop.map(x=>x.id);
 window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);renderCards();renderPacks();shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
 const fmt=n=>String(Math.round(n*1000)/1000);
 const FEE={'مكتب':1,'الموقع':2};
 const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
+let CODE=null;
+const normCode=c=>String(c||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,'').toLowerCase();
+const goodsSum=()=>shop.reduce((t,x)=>t+x.p*qty[x.id],0);
+const codeDisc=()=>CODE?Math.round(goodsSum()*CODE.pct*10)/1000:0;
+$('codeBtn').onclick=async()=>{const c=normCode($('oCode').value),m=$('codeMsg');m.className='cmsg';
+ if(!c){CODE=null;m.textContent='';sync();return}
+ m.textContent='جاري التحقق…';
+ try{await window.orderIdLoading;if(!window.checkCode)throw new Error('off');const r=await window.checkCode(c);
+  if(!r){CODE=null;m.textContent='الكود غلط أو خلص.';m.className='cmsg bad'}else{CODE={code:c,pct:r.pct};m.textContent=`انطبق خصم ${r.pct}% على المنتجات.`;m.className='cmsg ok'}}
+ catch(e){CODE=null;m.textContent='ما قدرنا نتحقق من الكود الحين، جربوا مرة ثانية.';m.className='cmsg bad'}
+ sync()};
+$('oCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('codeBtn').click()}});
 const sync=()=>{
  const digi=qty.digi>0,phys=shop.some(x=>x.id!=='digi'&&qty[x.id]>0),om=true,dc=radio('dest_choice'),fee=phys?(FEE[dc]||0):0;
- $('total').textContent=fmt(shop.reduce((t,x)=>t+x.p*qty[x.id],0)+fee);
+ $('total').textContent=fmt(goodsSum()-codeDisc()+fee);
  $('feeNote').textContent=!phys?'':fee?`شامل التوصيل ${fee} ر.ع`:'بدون التوصيل';
  if(om)$('omAddrWrap').hidden=dc!=='الموقع';
  $('digiSizeWrap').hidden=!digi;$('shipBox').hidden=digi&&!phys;$('giftWrap').hidden=radio('gift_choice')!=='نعم';
@@ -540,7 +554,7 @@ const sync=()=>{
  const inCart=shop.filter(x=>qty[x.id]>0),cnt=inCart.reduce((t,x)=>t+qty[x.id],0),sub=inCart.reduce((t,x)=>t+x.p*qty[x.id],0);
  $('cartCount').textContent=cnt;$('cartCount').hidden=!cnt;$('cartBtn').setAttribute('aria-label','السلة، فيها '+cnt);
  $('cartList').innerHTML=inCart.length?inCart.map(x=>`<div class="ci"><div><b>${x.n}</b><small>${fmt3(x.p)} ر.ع للوحدة</small></div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output>${qty[x.id]}</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}"${qty[x.id]>=maxOf(x.id)?' disabled':''}>+</button></div></div>`).join(''):'<p class="empty">السلة فاضية. اختاروا من المنتجات.</p>';
- $('cartTotal').textContent=fmt3(sub);$('go2').disabled=!inCart.length;
+ $('cartTotal').textContent=fmt3(sub-codeDisc());$('go2').disabled=!inCart.length;
  try{localStorage.setItem('m27qty',JSON.stringify(qty))}catch(e){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)};
 let ckStep=1;
@@ -575,7 +589,7 @@ const collect=()=>{
  if(err.length)return {err};
  const fee=phys?FEE[radio('dest_choice')]:0;
  const L=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${radio('size')})`:''));
- if(phys)L.push('التوصيل: '+fee+' ر.ع');
+ if(CODE)L.push(`خصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`);if(phys)L.push('التوصيل: '+fee+' ر.ع');
  L.push('المجموع: '+$('total').textContent+' ر.ع','','الاسم: '+v('oName'),'الهاتف: '+C2[1]+' '+v('oPhone'),'البريد: '+v('oEmail'));
  if(phys&&om)L.push('المحافظة: '+v('oGov'),'الولاية: '+v('oWil'),'التوصيل إلى: '+(radio('dest_choice')==='مكتب'?'مكتب جيناكم':'الموقع: '+v('oOmAddr')));
  L.push('هدية: '+gift);if(gift==='نعم')L.push('رقم المُهدى له: '+C2[1]+' '+v('oGiftPhone'));
@@ -595,14 +609,14 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
   const sig=JSON.stringify(chosen.map(x=>[x.id,qty[x.id]]));let oid='';
   if(window.__pend&&window.__pend.sig===sig)oid=window.__pend.oid;
   else{const lim=chosen.filter(x=>hasStock(x.id)).map(x=>[x.id,qty[x.id],x.n]);
-   try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim,{items:chosen.map(x=>({id:x.id,q:qty[x.id],p:Math.round(x.p*1000)/1000})),goods:Math.round(chosen.reduce((t,x)=>t+x.p*qty[x.id],0)*1000)/1000,fee:phys?FEE[radio('dest_choice')]||0:0})}
-   catch(x){if(x&&x.message==='stock'){window.reloadProducts&&window.reloadProducts().catch(()=>{});go(1);toast(x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`);btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
+   try{await window.orderIdLoading;if(window.nextOrderId)oid=await window.nextOrderId(lim,{items:chosen.map(x=>({id:x.id,q:qty[x.id],p:Math.round(x.p*1000)/1000})),goods:Math.round((chosen.reduce((t,x)=>t+x.p*qty[x.id],0)-codeDisc())*1000)/1000,fee:phys?FEE[radio('dest_choice')]||0:0,code:CODE?CODE.code:null,disc:codeDisc()})}
+   catch(x){if(x&&x.message==='code'){CODE=null;$('codeMsg').textContent='الكود خلص قبل ما ينرسل طلبكم، فشلناه من الطلب.';$('codeMsg').className='cmsg bad';sync();go(1);toast('الكود خلص، راجعوا المجموع.');btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';return}if(x&&x.message==='stock'){window.reloadProducts&&window.reloadProducts().catch(()=>{});go(1);toast(x.left>0?`الباقي من ${x.item} صار ${x.left} بس، عدلوا الكمية.`:`${x.item} نفد.`);btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب';window.reloadProducts&&window.reloadProducts().catch(()=>{});return}}}
   if(!oid)oid='jd-'+Date.now().toString(36);
   L.unshift('رقم الطلب: '+oid,'');
-  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n'),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
+  const params={order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع',name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift,gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
-   window.__pend=null;show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
+   window.__pend=null;CODE=null;$('codeMsg').textContent='';show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
   catch(x){window.__pend={sig,oid};L.splice(0,2);$('oErr').textContent='ما قدرنا نرسل الطلب، جربوا مرة ثانية.'}
   finally{btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب'}
  })();
@@ -626,12 +640,14 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
  try{const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat'}).format(new Date());let seen=null;try{seen=localStorage.getItem('m27visit')}catch(e){}
   if(seen!==day){try{localStorage.setItem('m27visit',day)}catch(e){}
    for(const id of ['total','d-'+day,'m-'+day.slice(0,7)])setDoc(doc(db,'visits',id),{n:increment(1)},{merge:true}).catch(()=>{})}}catch(e){}
+ window.checkCode=async c=>{const d=await getDoc(doc(db,'codes',c));if(!d.exists())return null;const x=d.data();return x.active&&x.left>0&&x.pct>0?{pct:x.pct}:null};
  window.nextOrderId=async(lim=[],sale=null)=>{const ref=doc(db,'counters','orders');
   const n=await runTransaction(db,async t=>{const s=await t.get(ref);const ups=[];
    for(const [id,q,name] of lim){const r=doc(db,'stock',id);const d=await t.get(r);if(!d.exists())continue;const left=d.data().left;if(left<q){const e=new Error('stock');e.item=name;e.left=left;throw e}ups.push([r,left-q])}
-   const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});for(const [r,v] of ups)t.update(r,{left:v});
+   let cref=null,cleft=0;if(sale&&sale.code){cref=doc(db,'codes',sale.code);const cd=await t.get(cref);const x=cd.exists()?cd.data():null;if(!x||!x.active||!(x.left>0))throw new Error('code');cleft=x.left}
+   const cur=s.exists()?s.data().next:0;if(s.exists())t.update(ref,{next:cur+1});else t.set(ref,{next:1});for(const [r,v] of ups)t.update(r,{left:v});if(cref)t.update(cref,{left:cleft-1});
    /* سجل مبيعات صغير بدون بيانات العميل، المسؤولة بس تقرأه */
-   if(sale)t.set(doc(db,'orders','jd'+String(cur).padStart(3,'0')),{n:cur,items:sale.items,goods:sale.goods,fee:sale.fee,date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat'}).format(new Date())});
+   if(sale)t.set(doc(db,'orders','jd'+String(cur).padStart(3,'0')),{n:cur,items:sale.items,goods:sale.goods,fee:sale.fee,...(sale.code?{code:sale.code,disc:sale.disc}:{}),date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat'}).format(new Date())});
    return cur});
   return 'jd'+String(n).padStart(3,'0')};
  window.reloadProducts=async()=>{const p=await getDoc(doc(db,'settings','products'));const it=p.exists()?(p.data().items||{}):{};

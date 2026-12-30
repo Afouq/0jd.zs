@@ -93,6 +93,14 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   </details>
  </section>
 
+ <form class="box" id="codeBox" hidden>
+  <h2>كود الخصم</h2>
+  <p class="note">الكود يخصم نسبة من سعر المنتجات (بدون التوصيل). «الاستخدامات الباقية» تنقص بروحها مع كل طلب ينرسل بالكود، ولما توصل صفر يوقف الكود.</p>
+  <div class="mrow"><label>الكود<input id="kCode" value="2027" dir="ltr"></label><label>الخصم %<input id="kPct" type="number" min="1" max="90" inputmode="numeric"></label><label>الاستخدامات الباقية<input id="kLeft" type="number" min="0" max="999" inputmode="numeric" value="10"></label><label class="chk"><input id="kOn" type="checkbox" checked> شغال</label></div>
+  <button type="submit">حفظ الكود</button>
+  <p class="msg" id="kMsg"></p>
+ </form>
+
  <form class="box" id="prodBox" hidden>
   <h2>المنتجات</h2>
   <p class="note">لكل منتج: متوفر، نفد، أو كمية محدودة مع العدد الباقي، وخصم بالنسبة، والتكلفة (ما تطلع للعملاء). اكتبي المخزون لكل منتج وباقة. يطلع للعملاء «المتبقي في المخزون»، وينقص بروحه مع كل طلب ينرسل، ولما يوصل صفر يطلع «نفد». لو خليتي المخزون فاضي، ما يطلع رقم ولا ينقص.</p>
@@ -150,12 +158,13 @@ else {
       let op = 0;
       (o.items || []).forEach(i => { const q = +i.q || 0, pr = +i.p || 0, k = (pr - (cost[i.id] || 0)) * q;
         units[i.id] = (units[i.id] || 0) + q; rev[i.id] = (rev[i.id] || 0) + pr * q; prof[i.id] = (prof[i.id] || 0) + k; op += k; });
+      op -= +o.disc || 0;
       c.t++; g.t += v; pf.t += op; if (dt.startsWith(mon)) { c.m++; g.m += v; pf.m += op; } if (dt === day) { c.d++; g.d += v; pf.d += op; } });
     const list = []; snap.forEach(x => list.push(x.data())); list.sort((a, b) => (+b.n || 0) - (+a.n || 0));
     $("lastOrders").innerHTML = "";
     if (!list.length) { const e = document.createElement("div"); e.textContent = "ما في طلبات محسوبة لين الحين."; $("lastOrders").append(e); }
     for (const o of list.slice(0, 20)) { const row = document.createElement("div"); const a = document.createElement("span");
-      a.textContent = "jd" + String(o.n).padStart(3, "0") + " · " + (o.date || "") + (o.manual ? " · مضاف يدوي" : "");
+      a.textContent = "jd" + String(o.n).padStart(3, "0") + " · " + (o.date || "") + (o.manual ? " · مضاف يدوي" : "") + (o.code ? " · كود " + o.code + " (-" + r3(+o.disc || 0) + ")" : "");
       const b = document.createElement("b"); b.textContent = (o.items || []).map(i => (NAMES[i.id] || i.id) + " × " + i.q).join("، ") + " · " + r3(+o.goods || 0) + " ر.ع"; row.append(a, b); $("lastOrders").append(row); }
     $("pToday").textContent = r3(pf.d); $("pMonth").textContent = r3(pf.m); $("pTotal").textContent = r3(pf.t);
     $("oToday").textContent = c.d; $("oMonth").textContent = c.m; $("oTotal").textContent = c.t;
@@ -164,6 +173,19 @@ else {
     for (const id in NAMES) { const row = document.createElement("div"); const a = document.createElement("span"); a.textContent = NAMES[id]; const b = document.createElement("b"); b.textContent = `باع ${units[id] || 0} · مبيعات ${r3(rev[id] || 0)} · ربح ${r3(prof[id] || 0)} ر.ع`; row.append(a, b); $("unitRows").append(row); }
   };
   $("vRefresh").onclick = () => { loadVisits(); loadSales(); };
+  const normCode = c => String(c || "").trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g, "").toLowerCase();
+  const loadCode = async () => { const c = normCode($("kCode").value); if (!c) return; try { const d = await getDoc(doc(db, "codes", c)); if (d.exists()) { const x = d.data(); $("kPct").value = x.pct ?? ""; $("kLeft").value = x.left ?? 0; $("kOn").checked = !!x.active; $("kMsg").textContent = "الكود محفوظ. الاستخدامات الباقية: " + (x.left ?? 0); $("kMsg").className = "msg ok"; } else { $("kMsg").textContent = "الكود ليس محفوظ لين الحين. اكتبي النسبة واحفظيه."; $("kMsg").className = "msg"; } } catch { $("kMsg").textContent = "ما قدرت أقرأ الكود. تأكدي إنش نشرتي قواعد Firestore الجديدة."; $("kMsg").className = "msg bad"; } };
+  $("kCode").addEventListener("change", loadCode);
+  $("codeBox").addEventListener("submit", async e => {
+    e.preventDefault(); const c = normCode($("kCode").value), pct = Math.floor(+$("kPct").value || 0), left = Math.floor(+$("kLeft").value || 0);
+    const say = (t, ok) => { $("kMsg").textContent = t; $("kMsg").className = "msg " + (ok ? "ok" : "bad"); };
+    if (!/^[a-z0-9\u0600-\u06ff_-]{2,30}$/.test(c)) return say("اكتبي الكود (حروف أو أرقام بدون مسافات).");
+    if (pct < 1 || pct > 90) return say("نسبة الخصم لازم تكون من 1 لين 90.");
+    if (left < 0 || left > 999) return say("الاستخدامات الباقية لازم تكون من 0 لين 999.");
+    try { await setDoc(doc(db, "codes", c), { pct, left, active: $("kOn").checked }); $("kCode").value = c; say("انحفظ الكود " + c + ": خصم " + pct + "% لـ " + left + " طلبات.", true); }
+    catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
+  });
+  onAuthStateChanged(auth, user => { const admin = user && user.email === ADMIN_EMAIL; $("codeBox").hidden = !admin; if (admin) loadCode(); });
   const BASE = { a5: 8.5, a6: 7, digi: 4, wall: 3, stk: 1.5, pa5: 11.5, pa6: 10 };
   $("mQty").innerHTML = Object.keys(NAMES).map(id => `<label>${NAMES[id]}<input id="q-${id}" type="number" min="0" max="50" inputmode="numeric" placeholder="0"></label>`).join("");
   $("mDate").value = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date());
