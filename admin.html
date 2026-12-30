@@ -136,7 +136,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   <h2>كود الخصم</h2>
   <p class="note">الكود يخصم نسبة من سعر المنتجات (بدون التوصيل). «الاستخدامات الباقية» تنقص بروحها مع كل طلب ينرسل بالكود، ولما توصل صفر يوقف الكود. تقدرين تسوين أكثر من كود: اكتبي كود جديد واحفظيه، أو اضغطي على كود من القائمة عشان تعدلينه.</p>
   <div id="codeList" class="units"></div>
-  <div class="mrow"><label>الكود<input id="kCode" value="2027" dir="ltr"></label><label>الخصم %<input id="kPct" type="number" min="1" max="90" inputmode="numeric"></label><label>الاستخدامات الباقية<input id="kLeft" type="number" min="0" max="999" inputmode="numeric" value="10"></label><label class="chk"><input id="kOn" type="checkbox" checked> شغال</label></div>
+  <div class="mrow"><label>الكود<input id="kCode" value="2027" dir="ltr"></label><label>النوع<select id="kType"><option value="pct">نسبة %</option><option value="cost">سعر التكلفة + مبلغ</option></select></label><label id="kPctW">الخصم %<input id="kPct" type="number" min="1" max="90" inputmode="numeric"></label><label id="kPlusW" hidden>المبلغ فوق التكلفة ر.ع<input id="kPlus" type="number" min="0" max="99" step="0.001" inputmode="decimal" value="0.5"></label><label id="kMaxW" hidden>على كم منتج بالأكثر (فاضي = الكل)<input id="kMax" type="number" min="1" max="30" inputmode="numeric"></label><label>الاستخدامات الباقية<input id="kLeft" type="number" min="0" max="999" inputmode="numeric" value="10"></label><label class="chk"><input id="kOn" type="checkbox" checked> شغال</label></div>
   <div class="row"><button type="submit">حفظ الكود</button><button type="button" class="sec" id="kNew">كود جديد</button></div>
   <p class="msg" id="kMsg"></p>
  </form>
@@ -301,10 +301,24 @@ else {
   $("vRefresh").onclick = () => { loadVisits(); loadSales(); };
   $("vRefresh2").onclick = () => loadVisits();
   const normCode = c => String(c || "").trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g, "").toLowerCase();
-  const loadCode = async () => { const c = normCode($("kCode").value); if (!c) return; try { const d = await getDoc(doc(db, "codes", c)); if (d.exists()) { const x = d.data(); $("kPct").value = x.pct ?? ""; $("kLeft").value = x.left ?? 0; $("kOn").checked = !!x.active; $("kMsg").textContent = "الكود محفوظ. الاستخدامات الباقية: " + (x.left ?? 0); $("kMsg").className = "msg ok"; } else { $("kMsg").textContent = "الكود ليس محفوظ لين الحين. اكتبي النسبة واحفظيه."; $("kMsg").className = "msg"; } } catch { $("kMsg").textContent = "ما قدرت أقرأ الكود. تأكدي إنش نشرتي قواعد Firestore الجديدة."; $("kMsg").className = "msg bad"; } };
+  const loadCode = async () => { const c = normCode($("kCode").value); if (!c) return; try { const d = await getDoc(doc(db, "codes", c)); if (d.exists()) { const x = d.data(); $("kType").value = x.type === "cost" ? "cost" : "pct"; $("kPct").value = x.pct ?? ""; $("kPlus").value = x.plus ?? 0.5; $("kMax").value = x.max || ""; kType(); $("kLeft").value = x.left ?? 0; $("kOn").checked = !!x.active; $("kMsg").textContent = "الكود محفوظ. الاستخدامات الباقية: " + (x.left ?? 0); $("kMsg").className = "msg ok"; } else { $("kMsg").textContent = "الكود ليس محفوظ لين الحين. اكتبي النسبة واحفظيه."; $("kMsg").className = "msg"; } } catch { $("kMsg").textContent = "ما قدرت أقرأ الكود. تأكدي إنش نشرتي قواعد Firestore الجديدة."; $("kMsg").className = "msg bad"; } };
   $("kCode").addEventListener("change", loadCode);
+  const kType = () => { const cost = $("kType").value === "cost"; $("kPctW").hidden = cost; $("kPlusW").hidden = $("kMaxW").hidden = !cost; };
+  $("kType").onchange = kType;
   $("codeBox").addEventListener("submit", async e => {
     e.preventDefault(); const c = normCode($("kCode").value), pct = Math.floor(+$("kPct").value || 0), left = Math.floor(+$("kLeft").value || 0);
+    if ($("kType").value === "cost") { const say2 = (t, ok) => { $("kMsg").textContent = t; $("kMsg").className = "msg " + (ok ? "ok" : "bad"); };
+      if (!/^[a-z0-9\u0600-\u06ff_-]{2,30}$/.test(c)) return say2("اكتبي الكود (حروف أو أرقام بدون مسافات).");
+      const plus = Math.round(+$("kPlus").value * 1000) / 1000, max = Math.floor(+$("kMax").value || 0);
+      if (!(plus >= 0 && plus < 100)) return say2("اكتبي المبلغ اللي فوق التكلفة.");
+      if (max < 0 || max > 30) return say2("عدد المنتجات لازم يكون من 1 لين 30، أو خليه فاضي.");
+      if (left < 0 || left > 999) return say2("الاستخدامات الباقية لازم تكون من 0 لين 999.");
+      try { if (!catalog) await loadCatalog(); const cost = await loadCosts(); const prices = {}, none = [];
+        for (const id of Object.keys(NAMES)) { const cv = +cost[id] || 0, base = +BASE[id] || 0; if (!(cv > 0)) { none.push(NAMES[id]); continue; } const p = Math.round((cv + plus) * 1000) / 1000; if (p < base) prices[id] = p; }
+        await setDoc(doc(db, "codes", c), { type: "cost", plus, prices, ...(max ? { max } : {}), left, active: $("kOn").checked }); $("kCode").value = c;
+        say2("انحفظ الكود " + c + ": سعر التكلفة + " + plus + " ر.ع" + (max ? " على " + max + " منتجات بالأكثر" : "") + "، لـ " + left + " طلب." + (none.length ? " هذي ما لها تكلفة فبتبقى بسعرها العادي: " + none.join("، ") + "." : ""), true); loadCodes(); }
+      catch { say2("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
+      return; }
     const say = (t, ok) => { $("kMsg").textContent = t; $("kMsg").className = "msg " + (ok ? "ok" : "bad"); };
     if (!/^[a-z0-9\u0600-\u06ff_-]{2,30}$/.test(c)) return say("اكتبي الكود (حروف أو أرقام بدون مسافات).");
     if (pct < 1 || pct > 90) return say("نسبة الخصم لازم تكون من 1 لين 90.");
@@ -317,11 +331,11 @@ else {
     const rows = []; snap.forEach(d => rows.push([d.id, d.data()]));
     if (!rows.length) { const e = document.createElement("div"); e.textContent = "ما في أكواد لين الحين."; L.append(e); }
     for (const [id, x] of rows) { const r = document.createElement("div"); const a = document.createElement("button"); a.type = "button"; a.className = "sec"; a.dir = "ltr"; a.textContent = id; a.onclick = () => { $("kCode").value = id; loadCode(); };
-      const b = document.createElement("b"); b.textContent = "خصم " + (x.pct ?? 0) + "% · باقي " + (x.left ?? 0) + " · " + (x.active && x.left > 0 ? "شغال" : "واقف");
+      const b = document.createElement("b"); b.textContent = (x.type === "cost" ? "التكلفة + " + (x.plus ?? 0) + (x.max ? " · " + x.max + " منتجات" : "") : "خصم " + (x.pct ?? 0) + "%") + " · باقي " + (x.left ?? 0) + " · " + (x.active && x.left > 0 ? "شغال" : "واقف");
       const del = document.createElement("button"); del.type = "button"; del.className = "sec del"; del.textContent = "حذف";
       del.onclick = async () => { if (!confirm("تبين تحذفين الكود " + id + "؟ العملاء ما بيقدرون يستخدمونه بعدها.")) return; try { await deleteDoc(doc(db, "codes", id)); if (normCode($("kCode").value) === id) $("kNew").click(); loadCodes(); } catch { alert("ما انحذف. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } };
       r.append(a, b, del); L.append(r); } };
-  $("kNew").onclick = () => { $("kCode").value = ""; $("kPct").value = ""; $("kLeft").value = 10; $("kOn").checked = true; $("kMsg").textContent = ""; $("kCode").focus(); };
+  $("kNew").onclick = () => { $("kCode").value = ""; $("kPct").value = ""; $("kType").value = "pct"; $("kPlus").value = 0.5; $("kMax").value = ""; kType(); $("kLeft").value = 10; $("kOn").checked = true; $("kMsg").textContent = ""; $("kCode").focus(); };
   onAdmin((user, admin) => { $("codeBox").hidden = !admin; if (admin) { loadCode(); loadCodes(); } });
   const BASE = { a5: 8.5, a6: 7, digi: 2.5, wall: 3, stk: 1.5, fsl: 0.2, bqp: 6, bqd: 3, adkp: 6, adkd: 3, pa5: 11.5, pa6: 10, pkp: 10, pkd: 4 };
   const BULK = { bqp: { over: 12, price: 5 }, adkp: { over: 12, price: 0 } };

@@ -680,12 +680,15 @@ const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
 let CODE=null;
 const normCode=c=>String(c||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,'').toLowerCase();
 const goodsSum=()=>shop.reduce((t,x)=>t+x.p*qty[x.id],0);
-const codeDisc=()=>CODE?Math.round(goodsSum()*CODE.pct*10)/1000:0;
+const codeDisc=()=>{if(!CODE)return 0;if(CODE.type!=='cost')return Math.round(goodsSum()*CODE.pct*10)/1000;
+ const sv=[];for(const x of shop){const q=qty[x.id]||0,pr=+((CODE.prices||{})[x.id]);if(!q||!(pr>0)||pr>=x.p)continue;for(let i=0;i<q;i++)sv.push(x.p-pr)}
+ sv.sort((a,b)=>b-a);const n=CODE.max>0?Math.min(CODE.max,sv.length):sv.length;return Math.round(sv.slice(0,n).reduce((t,v)=>t+v,0)*1000)/1000};
+const codeLabel=()=>CODE?(CODE.type==='cost'?`خصم الكود ${CODE.code} (سعر خاص)`:`خصم الكود ${CODE.code} (${CODE.pct}%)`):'';
 $('codeBtn').onclick=async()=>{const c=normCode($('oCode').value),m=$('codeMsg');m.className='cmsg';
  if(!c){CODE=null;m.textContent='';sync();return}
  m.textContent='جاري التحقق…';
  try{await window.orderIdLoading;if(!window.checkCode)throw new Error('off');const r=await window.checkCode(c);
-  if(!r){CODE=null;m.textContent='الكود غلط أو خلص.';m.className='cmsg bad'}else{CODE={code:c,pct:r.pct};m.textContent=`انطبق خصم ${r.pct}% على المنتجات.`;m.className='cmsg ok'}}
+  if(!r){CODE=null;m.textContent='الكود غلط أو خلص.';m.className='cmsg bad'}else{CODE={code:c,...r};m.textContent=r.type==='cost'?'انطبق السعر الخاص'+(r.max>0?` على ${r.max} منتجات بالأكثر`:'')+'.':`انطبق خصم ${r.pct}% على المنتجات.`;m.className='cmsg ok'}}
  catch(e){CODE=null;m.textContent='ما قدرنا نتحقق من الكود الحين، جربوا مرة ثانية.';m.className='cmsg bad'}
  sync()};
 $('oCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('codeBtn').click()}});
@@ -734,7 +737,7 @@ const collect=()=>{
  if(err.length)return {err};
  const fee=phys?FEE[radio('dest_choice')]:0;
  const L=chosen.map(x=>`${x.n} × ${qty[x.id]} = ${fmt(x.p*qty[x.id])} ر.ع`+(x.id==='digi'?` (${radio('size')})`:''));
- if(CODE)L.push(`خصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`);
+ if(CODE)L.push(`${codeLabel()}: -${fmt(codeDisc())} ر.ع`);
  L.push('المبلغ : '+$('total').textContent+' ر.ع');if(phys)L.push('التوصيل : '+fmt(fee)+' ر.ع ( ينعطى لشركة التوصيل )');L.push('','الاسم: '+v('oName'),'الهاتف: '+C2[1]+' '+v('oPhone'),'البريد: '+v('oEmail'));
  if(phys&&om)L.push('المحافظة: '+v('oGov'),'الولاية: '+v('oWil'),'التوصيل إلى: '+(radio('dest_choice')==='مكتب'?'مكتب جيناكم':'الموقع: '+v('oOmAddr')));
  L.push('هدية: '+gift);if(gift==='نعم')L.push('رقم المُهدى له: '+C2[1]+' '+v('oGiftPhone'));if(gift==='نعم'&&v('oGiftMsg'))L.push('رسالة مع الهدية: '+v('oGiftMsg'));
@@ -759,7 +762,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
   if(!oid)oid='jd-'+Date.now().toString(36);
   if(/^jd\d{3,}$/.test(oid)&&window.saveReceipt)compressImage(file).then(d=>{if(d)window.saveReceipt(oid,d)}).catch(()=>{});
   L.unshift('رقم الطلب: '+oid,'');if(/^jd\d{3,}$/.test(oid))L.push('','تتبعوا طلبكم برقم '+oid+' من «تتبع الطلب» في الموقع.');
-  const params={to_email:[C.orderTo,...(window.NOTIFY||[])].filter((e,i,a)=>e&&a.indexOf(e)===i).join(', '),order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift+(gift==='نعم'&&v('oGiftMsg')?'\nرسالة مع الهدية: '+v('oGiftMsg'):''),gift_message:gift==='نعم'?v('oGiftMsg')||'—':'—',gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
+  const params={to_email:[C.orderTo,...(window.NOTIFY||[])].filter((e,i,a)=>e&&a.indexOf(e)===i).join(', '),order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\n${codeLabel()}: -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift+(gift==='نعم'&&v('oGiftMsg')?'\nرسالة مع الهدية: '+v('oGiftMsg'):''),gift_message:gift==='نعم'?v('oGiftMsg')||'—':'—',gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
    window.__pend=null;CODE=null;$('codeMsg').textContent='';INV={oid,lines:[...L.filter(x=>!/^(الإيصال:|تتبعوا طلبكم|رقم الطلب:)/.test(x)),'','التاريخ: '+new Intl.DateTimeFormat('ar-OM-u-nu-latn',{timeZone:'Asia/Muscat',dateStyle:'long'}).format(new Date())]};while(INV.lines[0]==='')INV.lines.shift();$('oInv').hidden=$('oInvNote').hidden=!/^jd\d{3,}$/.test(oid);show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد. وتقدرون تتبعون طلبكم برقمه من «تتبع الطلب» في الموقع.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
@@ -839,7 +842,7 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
  try{const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat'}).format(new Date());let seen=null;try{seen=localStorage.getItem('m27visit')}catch(e){}
   if(seen!==day){try{localStorage.setItem('m27visit',day)}catch(e){}
    for(const id of ['total','d-'+day,'m-'+day.slice(0,7)])setDoc(doc(db,'visits',id),{n:increment(1)},{merge:true}).catch(()=>{})}}catch(e){}
- window.checkCode=async c=>{const d=await getDoc(doc(db,'codes',c));if(!d.exists())return null;const x=d.data();return x.active&&x.left>0&&x.pct>0?{pct:x.pct}:null};
+ window.checkCode=async c=>{const d=await getDoc(doc(db,'codes',c));if(!d.exists())return null;const x=d.data();if(!x.active||!(x.left>0))return null;if(x.type==='cost')return x.prices&&typeof x.prices==='object'?{type:'cost',prices:x.prices,max:Math.floor(+x.max||0)}:null;return x.pct>0?{pct:x.pct}:null};
  window.nextOrderId=async(lim=[],sale=null)=>{const ref=doc(db,'counters','orders');
   const n=await runTransaction(db,async t=>{const s=await t.get(ref);const ups=[];
    for(const [id,q,name] of lim){const r=doc(db,'stock',id);const d=await t.get(r);if(!d.exists())continue;const left=d.data().left;if(left<q){const e=new Error('stock');e.item=name;e.left=left;throw e}ups.push([r,left-q])}
