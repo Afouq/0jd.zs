@@ -120,6 +120,7 @@ section.band{padding:64px 0}
 .pvinfo p.txt{color:var(--soft);font-size:17px;line-height:1.8;margin:12px 0 18px}
 .pvinfo .buy{max-width:320px}
 @media(max-width:700px){.pvin{grid-template-columns:minmax(0,1fr);gap:16px;padding:14px 14px 50px}.pvimg{padding:12px}.pvimg img{max-height:52vh}.pvinfo p.txt{font-size:15px}}
+.invnote{font-weight:700;color:var(--teal);background:var(--peach2);border-radius:14px;padding:10px 14px;margin:6px 0}
 .faq{display:grid;gap:10px;margin-top:24px;max-width:760px}
 .faq details{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:0 18px}
 .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-weight:700;font-size:17px;color:var(--purple)}
@@ -499,6 +500,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
    <b>تم استلام طلبكم</b>
    <pre id="oSum"></pre>
    <p id="oMsg" class="todo"></p>
+   <p class="invnote" id="oInvNote" hidden>الرجاء الاحتفاظ وتنزيل الفاتورة</p>
    <button class="btn pri" type="button" id="oInv" hidden>تنزيل الفاتورة كصورة</button>
    <button class="btn sec" type="button" id="oBack">رجوع للمتجر</button>
   </div>
@@ -740,7 +742,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
  if(!chosen.length){go(1);return}
  const C=window.EMAILJS_CONFIG||{},ready=window.emailjs&&!/^YOUR_/.test(C.publicKey||'YOUR_')&&!/^YOUR_/.test(C.serviceId||'YOUR_')&&!/^YOUR_/.test(C.templateId||'YOUR_');
  const show=(msg,ok)=>{$('oSum').textContent=L.join('\n');$('oMsg').textContent=msg;$('oMsg').className=ok?'okmsg':'todo';$('orderForm').hidden=true;$('steps').hidden=true;$('oDone').hidden=false;$('ck').querySelector('.ckin').scrollTop=0};
- if(!ready){$('oInv').hidden=true;L.unshift('رقم الطلب: يطلع بعد الإرسال','');show('مكان استلام الطلبات لسه ما تحدد، فالطلب ما ينرسل لأي مكان الحين.',false);return}
+ if(!ready){$('oInv').hidden=$('oInvNote').hidden=true;L.unshift('رقم الطلب: يطلع بعد الإرسال','');show('مكان استلام الطلبات لسه ما تحدد، فالطلب ما ينرسل لأي مكان الحين.',false);return}
  const btn=e.submitter||document.querySelector('.send');btn.disabled=true;btn.textContent='جاري الإرسال…';
  (async()=>{
   const sig=JSON.stringify(chosen.map(x=>[x.id,qty[x.id]]));let oid='';
@@ -754,7 +756,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)re
   const params={to_email:[C.orderTo,...(window.NOTIFY||[])].filter((e,i,a)=>e&&a.indexOf(e)===i).join(', '),order_id:oid,items:chosen.map(x=>`${x.n} × ${qty[x.id]}`+(x.id==='digi'?` (${radio('size')})`:'')).join('\n')+(CODE?`\nخصم الكود ${CODE.code} (${CODE.pct}%): -${fmt(codeDisc())} ر.ع`:''),total:$('total').textContent+' ر.ع'+(phys?`\nالتوصيل : ${radio('dest_choice')==='مكتب'?1:2} ر.ع ( ينعطى لشركة التوصيل )`:''),name:v('oName'),phone:C2[1]+' '+v('oPhone'),email:v('oEmail'),governorate:phys?v('oGov'):'—',wilayat:phys?v('oWil'):'—',delivery:!phys?'نسخة رقمية':radio('dest_choice')==='مكتب'?'مكتب جيناكم (1 ر.ع)':'الموقع (2 ر.ع): '+v('oOmAddr'),gift:gift+(gift==='نعم'&&v('oGiftMsg')?'\nرسالة مع الهدية: '+v('oGiftMsg'):''),gift_message:gift==='نعم'?v('oGiftMsg')||'—':'—',gift_phone:gift==='نعم'?C2[1]+' '+v('oGiftPhone'):'—',notes:v('oNote')||'—',receipt_name:file.name,summary:L.join('\n')};
   $('hOrder').value=oid;$('hItems').value=params.items;$('hTotal').value=params.total;$('hDelivery').value=params.delivery;$('hGift').value=params.gift;
   try{await (C.attachReceipt?emailjs.sendForm(C.serviceId,C.templateId,$('orderForm'),{publicKey:C.publicKey}):emailjs.send(C.serviceId,C.templateId,params,{publicKey:C.publicKey}));
-   window.__pend=null;CODE=null;$('codeMsg').textContent='';INV={oid,lines:[...L.filter(x=>!/^(الإيصال:|تتبعوا طلبكم|رقم الطلب:)/.test(x)),'','التاريخ: '+new Intl.DateTimeFormat('ar-OM-u-nu-latn',{timeZone:'Asia/Muscat',dateStyle:'long'}).format(new Date())]};while(INV.lines[0]==='')INV.lines.shift();$('oInv').hidden=!/^jd\d{3,}$/.test(oid);show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد. وتقدرون تتبعون طلبكم برقمه من «تتبع الطلب» في الموقع.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
+   window.__pend=null;CODE=null;$('codeMsg').textContent='';INV={oid,lines:[...L.filter(x=>!/^(الإيصال:|تتبعوا طلبكم|رقم الطلب:)/.test(x)),'','التاريخ: '+new Intl.DateTimeFormat('ar-OM-u-nu-latn',{timeZone:'Asia/Muscat',dateStyle:'long'}).format(new Date())]};while(INV.lines[0]==='')INV.lines.shift();$('oInv').hidden=$('oInvNote').hidden=!/^jd\d{3,}$/.test(oid);show('وصلنا طلبكم، وبتوصلكم رسالة تأكيد على البريد. وتقدرون تتبعون طلبكم برقمه من «تتبع الطلب» في الموقع.',true);$('orderForm').reset();window.reloadProducts&&window.reloadProducts().catch(()=>{});for(const k in qty)qty[k]=0;fillWil();setCountry();sync()}
   catch(x){window.__pend={sig,oid};L.splice(0,2);if(L[L.length-1].startsWith('تتبعوا طلبكم'))L.splice(-2,2);$('oErr').textContent='ما قدرنا نرسل الطلب، جربوا مرة ثانية.'}
   finally{btn.disabled=false;btn.textContent='تأكيد وإرسال الطلب'}
  })();
