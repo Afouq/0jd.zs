@@ -50,6 +50,26 @@ service cloud.firestore {
                     && request.resource.data.s == 'r'
                     && exists(/databases/$(database)/documents/orders/$(oid));
     }
+    // بيانات الشحن للفاتورة: تنحفظ مرة وحدة مع الطلب، والمسؤولين بس يشوفونها ويحذفونها
+    function okS(d, k) { return !(k in d) || (d[k] is string && d[k].size() <= 500); }
+    match /ship/{oid} {
+      allow read, delete: if isAdmin();
+      allow update: if false;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'dest', 'gov', 'wil', 'addr', 'gift', 'giftPhone', 'giftMsg', 'notes', 'dev'])
+                    && okS(request.resource.data, 'name')
+                    && okS(request.resource.data, 'phone')
+                    && okS(request.resource.data, 'email')
+                    && okS(request.resource.data, 'dest')
+                    && okS(request.resource.data, 'gov')
+                    && okS(request.resource.data, 'wil')
+                    && okS(request.resource.data, 'addr')
+                    && okS(request.resource.data, 'gift')
+                    && okS(request.resource.data, 'giftPhone')
+                    && okS(request.resource.data, 'giftMsg')
+                    && okS(request.resource.data, 'notes')
+                    && okS(request.resource.data, 'dev')
+                    && exists(/databases/$(database)/documents/orders/$(oid));
+    }
     // صورة الإيصال: تنحفظ مرة وحدة مع الطلب (صورة مضغوطة)، والمسؤولين بس يشوفونها ويحذفونها
     match /receipts/{oid} {
       allow read, delete: if isAdmin();
