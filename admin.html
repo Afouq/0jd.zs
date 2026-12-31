@@ -289,8 +289,11 @@ else {
     try { await setDoc(aref, { text, on }); say(on ? "انحفظ الإعلان، ويطلع في الموقع." : "انحفظ، والإعلان مخفي.", true); } catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } });
   /* التكلفة: مخفية عن العملاء، المسؤولة بس تقرأها */
   const cref = doc(db, "private", "costs");
+  /* أسعار وتكلفة 31 ديسمبر: تغطي على المحفوظ قبلها، وأي حفظ بعدها يمشي */
+  const FIX_AT = Date.parse("2026-12-31T17:30:00Z"), FIXP = { a5: 12, a6: 8, pa5: 14, pa6: 10.5 }, FIXC = { a5: 8.7, a6: 5.5, pa5: 10.3, pa6: 7.1 };
+  const tsOf = d => { const u = d && d.updatedAt; return u && u.toMillis ? u.toMillis() : 0; };
   const COST0 = { a5: 8.7, a6: 5.5, digi: 0, wall: 0.8, stk: 0.8, pa5: 10.3, pa6: 7.1, rmp: 1.7, utp: 3.07, sqp: 2.91, adkp: 2.4, bqp: 2.93, pkp: 5.33, utn8: 0.5, utn6: 0.8, utn5: 1.2, sqn8: 0.5, sqn6: 0.8, sqn5: 1.2 };
-  const loadCosts = async () => { try { const s = await getDoc(cref); return s.exists() ? { ...COST0, ...(s.data().items || {}) } : { ...COST0 }; } catch { return { ...COST0 }; } };
+  const loadCosts = async () => { try { const s = await getDoc(cref); if (!s.exists()) return { ...COST0 }; const c = { ...COST0, ...(s.data().items || {}) }; if (tsOf(s.data()) < FIX_AT) Object.assign(c, FIXC); return c; } catch { return { ...COST0 }; } };
   const loadSales = async () => {
     if (!catalog) { try { await loadCatalog(); } catch {} }
     $("vMsg").textContent = "";
@@ -475,14 +478,15 @@ else {
   let catalog = null;
   const loadCatalog = async () => {
     const s = await getDoc(pref); const it = s.exists() ? (s.data().items || {}) : {};
+    if (s.exists() && tsOf(s.data()) < FIX_AT) for (const k in FIXP) it[k] = { ...(it[k] || {}), price: FIXP[k] };
     for (const id of Object.keys(DEF)) { const o = it[id] || {}; NAMES[id] = o.name || DEF[id].name; BASE[id] = typeof o.price === "number" ? o.price : DEF[id].price;
       if (BULK[id] && "bulkPrice" in o) BULK[id] = { over: o.bulkOver || BULK[id].over, price: +o.bulkPrice || 0 }; }
     for (const [id, o] of Object.entries(it)) if (o && o.custom) { NAMES[id] = o.name || id; BASE[id] = +o.price || 0; }
     renderManual(); catalog = it; return it;
   };
-  onAdmin(async (user, admin) => { if (!admin) return; try { const s = await getDoc(ref); $("allOff").checked = !(s.exists() && s.data().closed === false); } catch { $("allOff").checked = true; } });
+  onAdmin(async (user, admin) => { if (!admin) return; try { const s = await getDoc(ref); const d = s.exists() ? s.data() : {}; const ca = d.closedAt && d.closedAt.toMillis ? d.closedAt.toMillis() : 0; $("allOff").checked = d.closed === true && ca > FIX_AT; } catch { $("allOff").checked = false; } });
   $("allOff").addEventListener("change", async () => { const c = $("allOff").checked, m = $("offMsg"); $("allOff").disabled = true;
-    try { await setDoc(ref, { closed: c }, { merge: true }); m.textContent = c ? "صارت كل المنتجات غير متوفرة في الموقع." : "رجعت المنتجات متوفرة في الموقع."; m.className = "msg ok"; }
+    try { await setDoc(ref, { closed: c, closedAt: serverTimestamp() }, { merge: true }); m.textContent = c ? "صارت كل المنتجات غير متوفرة في الموقع." : "رجعت المنتجات متوفرة في الموقع."; m.className = "msg ok"; }
     catch { $("allOff").checked = !c; m.textContent = "ما انحفظ. جربي مرة ثانية."; m.className = "msg bad"; }
     $("allOff").disabled = false; });
   onAdmin(async (user, admin) => { $("prodBox").hidden = !admin; if (!admin) return;
