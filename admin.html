@@ -391,7 +391,7 @@ else {
     const n = +mm[1]; if ("jd" + String(n).padStart(3, "0") !== id) return say("رقم الطلب ليس بالشكل الصحيح، اكتبيه مثل jd000.");
     try {
       if ((await getDoc(doc(db, "orders", id))).exists()) return say("هذا الطلب محسوب من قبل.");
-      const ps = await getDoc(doc(db, "settings", "products")); const it = ps.exists() ? (ps.data().items || {}) : {};
+      const ps = await getDoc(doc(db, "settings", "products")); const it = ps.exists() ? (ps.data().items || {}) : {}; if (ps.exists() && tsOf(ps.data()) < FIX_AT) { for (const k in FIXP) it[k] = { ...(it[k] || {}), price: FIXP[k] }; it.a5 = { ...it.a5, discount: 12.5 }; }
       const items = []; let goods = 0;
       for (const k of Object.keys(NAMES)) { const q = Math.floor(+$("q-" + k).value || 0); if (q > 0) { const d = Math.round((+((it[k] || {}).discount) || 0) * 10000) / 10000; const bk = BULK[k], base = bk && bk.price > 0 && q > bk.over ? bk.price : BASE[k]; const p = Math.round(base * (100 - (d > 0 && d < 100 ? d : 0)) * 10) / 1000; items.push({ id: k, q, p }); goods += p * q; } }
       if (!items.length) return say("اكتبي كمية منتج واحد على الأقل.");
@@ -478,7 +478,7 @@ else {
   let catalog = null;
   const loadCatalog = async () => {
     const s = await getDoc(pref); const it = s.exists() ? (s.data().items || {}) : {};
-    if (s.exists() && tsOf(s.data()) < FIX_AT) for (const k in FIXP) it[k] = { ...(it[k] || {}), price: FIXP[k] };
+    if (s.exists() && tsOf(s.data()) < FIX_AT) { for (const k in FIXP) it[k] = { ...(it[k] || {}), price: FIXP[k] }; it.a5 = { ...it.a5, discount: 12.5 }; }
     for (const id of Object.keys(DEF)) { const o = it[id] || {}; NAMES[id] = o.name || DEF[id].name; BASE[id] = typeof o.price === "number" ? o.price : DEF[id].price;
       if (BULK[id] && "bulkPrice" in o) BULK[id] = { over: o.bulkOver || BULK[id].over, price: +o.bulkPrice || 0 }; }
     for (const [id, o] of Object.entries(it)) if (o && o.custom) { NAMES[id] = o.name || id; BASE[id] = +o.price || 0; }

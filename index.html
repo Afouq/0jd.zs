@@ -909,7 +909,7 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
   return oid};
  window.reloadProducts=async()=>{const p=await getDoc(doc(db,'settings','products'));const it=p.exists()?(p.data().items||{}):{};
   /* أسعار 31 ديسمبر: تغطي على المحفوظ قبلها، ولو عدلت المسؤولة بعدها يمشي اللي حفظته */
-  {const u=p.exists()&&p.data().updatedAt,ts=u&&u.toMillis?u.toMillis():0;if(ts<FIX_AT)for(const k in FIXP)it[k]={...(it[k]||{}),price:FIXP[k]}}
+  {const u=p.exists()&&p.data().updatedAt,ts=u&&u.toMillis?u.toMillis():0;if(ts<FIX_AT){for(const k in FIXP)it[k]={...(it[k]||{}),price:FIXP[k]};it.a5={...it.a5,discount:12.5}}}
   await Promise.all([...new Set([...(window.PRODUCT_IDS||[]),...Object.keys(it)])].map(async k=>{const s=await getDoc(doc(db,'stock',k));if(s.exists()&&typeof s.data().left==='number')it[k]={...(it[k]||{}),left:s.data().left}}));
   if(window.applyProducts)window.applyProducts(it)};
  window.reloadProducts().catch(()=>{});
