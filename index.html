@@ -387,7 +387,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
   <div class="acts"><a class="btn pri" href="#products">شوفوا الأسعار</a><a class="btn sec" href="#inside">وش داخل المفكرة</a></div>
   <p class="quote">«كل يوم صفحة من القصة»</p>
  </div>
- <div class="car" id="car" dir="ltr" aria-roledescription="carousel" aria-label="صور مفكرة 2027">
+ <div class="car" id="car" dir="ltr" aria-roledescription="carousel" aria-label="صور منتجات المتجر">
   <div class="ctrack" id="ctrack" tabindex="0"></div>
   <button type="button" class="cnav prev" id="cPrev" aria-label="الصورة السابقة">‹</button>
   <button type="button" class="cnav next" id="cNext" aria-label="الصورة التالية">›</button>
@@ -591,7 +591,7 @@ const BOOKS={
 const bookOf=id=>({a5:['m27',0],a6:['m27',15],pa5:['m27',0],pa6:['m27',15],digi:['m27',18],bqp:['bq',0],bqd:['bq',8],pkp:['bq',0],pkd:['bq',8],adkp:['adk',0],adkd:['adk',8],rmp:['rm',0],rmd:['rm',8],utp:['ut',0],sqp:['sq',0],utk:['ut',0],sqk:['sq',0],utd:['ut',11],sqd:['sq',11]})[id];
 const CARD={};
 const cardHTML=(id,name,img,base,sub,fasel)=>{CARD[id]={name,img,base,sub,fasel};const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}" data-pv="${id}"><div class="pimg"><img src="img/${img}.jpg" alt="${esc(name)}" loading="lazy">${bookOf(id)?`<button type="button" class="look" data-book="${bookOf(id)[0]}" data-at="${bookOf(id)[1]}">تصفحوا الصفحات</button>`:''}${d&&!out?`<span class="cb disc">خصم ${d}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}${!out&&hasStock(id)&&leftOf(id)<3?`<span class="cb low${d?' two':''}">قرب النفاذ</span>`:''}</div><div class="pbody"><h3>${esc(name)}</h3>${fasel?`<span class="fasel">${fasel===1||fasel===true?'يجي معها 3 فواصل':esc(fasel)}</span>`:''}${bulkNote(id)}${noteOf(id)}<div class="pr">${n!==base?`<s>${fmt3(base)} ر.ع</s>`:''}<b>${fmt3(n)} ر.ع</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${esc(sub)}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
-const renderCards=()=>{document.getElementById('cards').innerHTML=products.filter(p=>!p.hidden&&!p.soon).map(p=>cardHTML(p.id,p.name,p.img,+p.price,p.text,p.fasel)).join('')};
+const renderCards=()=>{setTimeout(()=>window.carCap&&carCap());document.getElementById('cards').innerHTML=products.filter(p=>!p.hidden&&!p.soon).map(p=>cardHTML(p.id,p.name,p.img,+p.price,p.text,p.fasel)).join('')};
 renderCards();
 (()=>{const fv=document.getElementById('fv'),I=document.getElementById('fvI');let B=null,k=0,last=null;
  const show=(n,dir)=>{k=Math.max(0,Math.min(B.p.length-1,n));const [f,c]=B.p[k];
@@ -623,7 +623,7 @@ const packs=[{id:'pa5',n:'باقة A5',p:'11.5',img:'cover',of:'a5'},{id:'pa6',n
 const DEFK=JSON.parse(JSON.stringify(packs));
 const partsOf=k=>k.parts||[k.of,'wall','stk'];
 const wasOf=k=>partsOf(k).reduce((t,id)=>t+ +((products.find(x=>x.id===id)||{}).price||0),0);
-const renderPacks=()=>{const pl=packs.filter(k=>!k.hidden);document.getElementById('packs').hidden=!pl.length;document.getElementById('packlist').innerHTML=pl.map(k=>cardHTML(k.id,k.n,k.img,+k.p,(k.text||(k.parts?k.parts.map(id=>(products.find(x=>x.id===id)||{}).name||id).join(' + '):`المفكرة المطبوعة ${k.n.split(' ')[1]} (يجي معها 3 فواصل) + تقويم حائط A3 + ورقة ملصقات A5`))+(wasOf(k)>+k.p?`، بدل ${fmt3(wasOf(k))} ر.ع لو كل وحدة لحالها`:'')+'.',k.fasel||!k.parts)).join('')};
+const renderPacks=()=>{setTimeout(()=>window.carCap&&carCap());const pl=packs.filter(k=>!k.hidden);document.getElementById('packs').hidden=!pl.length;document.getElementById('packlist').innerHTML=pl.map(k=>cardHTML(k.id,k.n,k.img,+k.p,(k.text||(k.parts?k.parts.map(id=>(products.find(x=>x.id===id)||{}).name||id).join(' + '):`المفكرة المطبوعة ${k.n.split(' ')[1]} (يجي معها 3 فواصل) + تقويم حائط A3 + ورقة ملصقات A5`))+(wasOf(k)>+k.p?`، بدل ${fmt3(wasOf(k))} ر.ع لو كل وحدة لحالها`:'')+'.',k.fasel||!k.parts)).join('')};
 renderPacks();
 
 const parts=[
@@ -639,9 +639,12 @@ const parts=[
 document.getElementById('parts').innerHTML=parts.map(([h,t])=>`<div class="part"><h3>${h}</h3><p>${t}</p></div>`).join('');
 
 /* الكاروسيل */
-(()=>{const S=[['hero','غلاف المفكرة مع صفحات من داخلها'],['reel-cover','مفكرة 2027 للطباعة وللتابلت'],['three-days','ثلاث أيام في صفحة'],['week-goals','أهدافي هذا الأسبوع'],['month','أول الشهر ودعاؤه'],['ipad-day','النسخة الرقمية للآيباد والتابلت'],['wall','تقويم حائط 2027 A3'],['stickers','ورقة ملصقات A5'],['bookmarks','يجي مع المفكرة 3 فواصل'],['bq-cover','مذكرة حفظ سورة البقرة']];
+(()=>{const S=[['hero','مفكرة 2027',[['a5','A5'],['a6','A6']]],['ipad-day','مفكرة 2027 للآيباد والتابلت',[['digi','']]],['three-days','مفكرة 2027: ثلاث أيام في صفحة'],['wall','تقويم حائط 2027 A3',[['wall','']]],['stickers','ورقة ملصقات A5',[['stk','']]],['bookmarks','يجي مع مفكرة 2027 المطبوعة 3 فواصل'],['bq-cover','مذكرة حفظ سورة البقرة',[['bqp','المطبوعة'],['bqd','الرقمية']]],['adk-cover','مذكرة الأذكار',[['adkp','المطبوعة'],['adkd','الإلكترونية']]],['pk-print','باقة سورة البقرة والأذكار',[['pkp','المطبوعة'],['pkd','الإلكترونية']]],['rm-cover','مفكرة رمضان',[['rmp','المطبوعة'],['rmd','الرقمية']]],['uni-covers','مفكرتي الدراسية لطلاب UTAS وجامعة السلطان قابوس',[['utp','المطبوعة'],['utd','الرقمية']]],['notes-3','النوت لطلاب الجامعة',[['utn5','A5'],['utn6','A6'],['utn8','8×8']]],['ut-pack','باقة الفصل لكل جامعة',[['utk','']]]];
+ const itemOf=id=>products.find(x=>x.id===id)||packs.find(x=>x.id===id);
+ const capOf=([f,c,pr])=>{if(!pr)return c;const ps=pr.map(([id,l])=>{const it=itemOf(id);if(!it||it.hidden||it.soon)return '';const b=+(it.price||it.p||0);let n=b;try{n=priceOf(id,b)}catch{}return n>0?`${l?l+' ':''}${fmt3(n)} ر.ع`:''}).filter(Boolean);return ps.length?`${c} · ${ps.join(' · ')}`:c};
  const tr=document.getElementById('ctrack'),dots=document.getElementById('cdots');if(!tr)return;
  tr.innerHTML=S.map(([f,c],i)=>`<figure class="cslide" role="group" aria-label="${i+1} من ${S.length}"><img src="img/${f}.jpg" alt="${c}"${i?' loading="lazy"':''}><figcaption>${c}</figcaption></figure>`).join('');
+ window.carCap=()=>{const fc=tr.querySelectorAll('figcaption');S.forEach((x,i)=>{if(fc[i])fc[i].textContent=capOf(x)})};
  dots.innerHTML=S.map((x,i)=>`<button type="button" aria-label="صورة ${i+1}"></button>`).join('');
  const db=[...dots.children];let cur=0,timer=null;
  const goTo=i=>{cur=(i+S.length)%S.length;tr.scrollTo({left:cur*tr.clientWidth});mark()};
