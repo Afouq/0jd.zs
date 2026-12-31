@@ -289,7 +289,7 @@ else {
     try { await setDoc(aref, { text, on }); say(on ? "انحفظ الإعلان، ويطلع في الموقع." : "انحفظ، والإعلان مخفي.", true); } catch { say("ما انحفظ. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } });
   /* التكلفة: مخفية عن العملاء، المسؤولة بس تقرأها */
   const cref = doc(db, "private", "costs");
-  const COST0 = { a5: 4.9, a6: 3.2, digi: 0, wall: 0.8, stk: 0.8, pa5: 6.5, pa6: 4.8, rmp: 1.7, utp: 3.07, sqp: 2.91, adkp: 2.4, bqp: 2.93, pkp: 5.33, utn8: 0.5, utn6: 0.8, utn5: 1.2, sqn8: 0.5, sqn6: 0.8, sqn5: 1.2 };
+  const COST0 = { a5: 8.7, a6: 5.5, digi: 0, wall: 0.8, stk: 0.8, pa5: 10.3, pa6: 7.1, rmp: 1.7, utp: 3.07, sqp: 2.91, adkp: 2.4, bqp: 2.93, pkp: 5.33, utn8: 0.5, utn6: 0.8, utn5: 1.2, sqn8: 0.5, sqn6: 0.8, sqn5: 1.2 };
   const loadCosts = async () => { try { const s = await getDoc(cref); return s.exists() ? { ...COST0, ...(s.data().items || {}) } : { ...COST0 }; } catch { return { ...COST0 }; } };
   const loadSales = async () => {
     if (!catalog) { try { await loadCatalog(); } catch {} }
