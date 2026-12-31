@@ -589,8 +589,9 @@ const discOf=id=>{const d=Math.round((+stOf(id).discount||0)*10000)/10000;return
 const priceOf=(id,base)=>{const d=discOf(id);return d?Math.round(base*(100-d)*10)/1000:base};
 const hasStock=id=>typeof stOf(id).left==='number';
 const leftOf=id=>Math.max(0,Math.floor(stOf(id).left||0));
-const maxOf=id=>stOf(id).status==='soldout'?0:hasStock(id)?Math.min(20,leftOf(id)):20;
-const badge=id=>{const s=stOf(id),d=discOf(id);let b='';if(maxOf(id)===0)b+='<span class="st out">نفد</span>';else if(hasStock(id))b+=`<span class="st lim">المتبقي في المخزون: ${leftOf(id)}</span>`;if(d&&maxOf(id)>0)b+=`<span class="st disc">خصم ${Math.round(d)}%</span>`;return b?`<div class="sts">${b}</div>`:''};
+let CLOSED=true;const OUTL=()=>CLOSED?'غير متوفر':'نفد';
+const maxOf=id=>CLOSED||stOf(id).status==='soldout'?0:hasStock(id)?Math.min(20,leftOf(id)):20;
+const badge=id=>{const s=stOf(id),d=discOf(id);let b='';if(maxOf(id)===0)b+=`<span class="st out">${OUTL()}</span>`;else if(hasStock(id))b+=`<span class="st lim">المتبقي في المخزون: ${leftOf(id)}</span>`;if(d&&maxOf(id)>0)b+=`<span class="st disc">خصم ${Math.round(d)}%</span>`;return b?`<div class="sts">${b}</div>`:''};
 const RS='<i class="rs" role="img" aria-label="ريال عماني"></i>';
 const rsT=h=>String(h).replace(/(-?\d+(?:\.\d+)?) ر\.ع/g,(m,n)=>`<span class="pz">${n} ${RS}</span>`).replaceAll('ر.ع',RS);
 const priceHTML=(id,base)=>{const n=priceOf(id,base);return `<b>${fmt3(n)}</b> ${RS}`+(n!==base?`<s>${fmt3(base)} ${RS}</s>`:'')};
@@ -605,7 +606,7 @@ const BOOKS={
 const bookOf=id=>({a5:['m27',0],a6:['m27',15],pa5:['m27',0],pa6:['m27',15],digi:['m27',18],bqp:['bq',0],bqd:['bq',8],pkp:['bq',0],pkd:['bq',8],adkp:['adk',0],adkd:['adk',8],rmp:['rm',0],rmd:['rm',8],utp:['ut',0],sqp:['sq',0],utk:['ut',0],sqk:['sq',0],utd:['ut',11],sqd:['sq',11],sdp:['sd',0],sdd:['sd',4]})[id];
 const CARD={};
 const pgOf=id=>{const n=(products.find(x=>x.id===id)||{}).pages;return n?`<span class="pgs">${n} صفحة</span>`:''};
-const cardHTML=(id,name,img,base,sub,fasel)=>{CARD[id]={name,img,base,sub,fasel};const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}" data-pv="${id}"><div class="pimg"><img src="img/${img}.jpg" alt="${esc(name)}" loading="lazy">${bookOf(id)?`<button type="button" class="look" data-book="${bookOf(id)[0]}" data-at="${bookOf(id)[1]}">تصفحوا الصفحات</button>`:''}${d&&!out?`<span class="cb disc">خصم ${Math.round(d)}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}${!out&&hasStock(id)&&leftOf(id)<3?`<span class="cb low${d?' two':''}">قرب النفاذ</span>`:''}</div><div class="pbody"><h3>${esc(name)}</h3>${pgOf(id)}${fasel?`<span class="fasel">${fasel===1||fasel===true?'يجي معها 3 فواصل':esc(fasel)}</span>`:''}${bulkNote(id)}${noteOf(id)}<div class="pr">${n!==base?`<s>${fmt3(base)} ${RS}</s>`:''}<b>${fmt3(n)} ${RS}</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${rsT(esc(sub))}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
+const cardHTML=(id,name,img,base,sub,fasel)=>{CARD[id]={name,img,base,sub,fasel};const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,base);return `<article class="pcard${out?' gone':''}" data-pv="${id}"><div class="pimg"><img src="img/${img}.jpg" alt="${esc(name)}" loading="lazy">${bookOf(id)?`<button type="button" class="look" data-book="${bookOf(id)[0]}" data-at="${bookOf(id)[1]}">تصفحوا الصفحات</button>`:''}${d&&!out?`<span class="cb disc">خصم ${Math.round(d)}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?`<span class="cb out">${OUTL()}</span>`:''}${!out&&hasStock(id)&&leftOf(id)<3?`<span class="cb low${d?' two':''}">قرب النفاذ</span>`:''}</div><div class="pbody"><h3>${esc(name)}</h3>${pgOf(id)}${fasel?`<span class="fasel">${fasel===1||fasel===true?'يجي معها 3 فواصل':esc(fasel)}</span>`:''}${bulkNote(id)}${noteOf(id)}<div class="pr">${n!==base?`<s>${fmt3(base)} ${RS}</s>`:''}<b>${fmt3(n)} ${RS}</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${sub?`<p>${rsT(esc(sub))}</p>`:''}<div class="buy" data-buy="${id}"></div></div></article>`};
 const GRP=[['a5','a6','مفكرة 2027 المطبوعة'],['pa5','pa6','باقة مفكرة 2027']],SZSEL={};
 const grpOf=id=>GRP.find(g=>g[0]===id||g[1]===id);
 const itemAny=id=>products.find(x=>x.id===id)||packs.find(x=>x.id===id);
@@ -722,6 +723,7 @@ const overlay=d=>{
  for(const k of packs){const o=d[k.id];if(!o)continue;if(okPrice(o.price))k.p=String(o.price);if(typeof o.name==='string'&&o.name.trim())k.n=o.name.trim();if(typeof o.text==='string'&&o.text.trim())k.text=o.text.trim();k.hidden=!!o.hidden}
  for(const id of Object.keys(d).sort()){const o=d[id];if(!o||!o.custom||!/^x[a-z0-9]{1,14}$/.test(id)||!okPrice(o.price)||typeof o.name!=='string'||!o.name.trim())continue;
   products.push({id,img:IMGS.includes(o.img)?o.img:'cover',tag:['جديد','t2'],name:o.name.trim(),price:String(o.price),text:typeof o.text==='string'?o.text.trim():'',hidden:!!o.hidden})}};
+window.setClosed=c=>{CLOSED=!!c;buildShop();renderCards();renderPacks();if(PVID)showPV(PVID);shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
 window.applyProducts=d=>{for(const k in ST)delete ST[k];if(d&&typeof d==='object')Object.assign(ST,d);overlay(d);buildShop();window.PRODUCT_IDS=[...new Set([...window.PRODUCT_IDS,...shop.map(x=>x.id)])];renderCards();renderPacks();if(PVID)showPV(PVID);shop.forEach(x=>{qty[x.id]=Math.min(qty[x.id],maxOf(x.id))});sync()};
 const fmt=n=>String(Math.round(n*1000)/1000);
 const FEE={'مكتب':1,'الموقع':2};
@@ -747,7 +749,7 @@ const sync=()=>{
  $('dNote2').hidden=!phys;$('payAmt').textContent=fmt(goodsSum()-codeDisc());$('payFee').textContent=$('fee3').textContent=fmt(fee);$('payFeeRow').hidden=$('feeRow3').hidden=!phys;$('feeNote').textContent=phys&&!fee?'اختاروا طريقة التوصيل في الخطوة اللي قبل.':'';
  if(om)$('omAddrWrap').hidden=dc!=='الموقع';
  $('digiSizeWrap').hidden=!digi;$('shipBox').hidden=!phys;$('giftWrap').hidden=$('giftMsgWrap').hidden=radio('gift_choice')!=='نعم';
- document.querySelectorAll('[data-buy]').forEach(el=>{const id=el.dataset.buy,q=qty[id],m=maxOf(id),x=shop.find(y=>y.id===id);el.innerHTML=m===0?'<button class="btn off" type="button" disabled>نفد</button>':q>0?`<div class="stepper big"><button type="button" data-d="-1" data-id="${id}" aria-label="نقص ${x.n}">−</button><output>${q}</output><button type="button" data-d="1" data-id="${id}" aria-label="زيد ${x.n}"${q>=m?' disabled':''}>+</button></div>`:`<button class="btn pri add" type="button" data-add="${id}">أضف للسلة</button>`});
+ document.querySelectorAll('[data-buy]').forEach(el=>{const id=el.dataset.buy,q=qty[id],m=maxOf(id),x=shop.find(y=>y.id===id);el.innerHTML=m===0?`<button class="btn off" type="button" disabled>${OUTL()}</button>`:q>0?`<div class="stepper big"><button type="button" data-d="-1" data-id="${id}" aria-label="نقص ${x.n}">−</button><output>${q}</output><button type="button" data-d="1" data-id="${id}" aria-label="زيد ${x.n}"${q>=m?' disabled':''}>+</button></div>`:`<button class="btn pri add" type="button" data-add="${id}">أضف للسلة</button>`});
  const inCart=shop.filter(x=>qty[x.id]>0),cnt=inCart.reduce((t,x)=>t+qty[x.id],0),sub=inCart.reduce((t,x)=>t+x.p*qty[x.id],0);
  $('cartCount').textContent=cnt;$('pvCount').textContent=cnt;$('cartCount').hidden=!cnt;$('cartBtn').setAttribute('aria-label','السلة، فيها '+cnt);
  $('cartList').innerHTML=inCart.length?inCart.map(x=>`<div class="ci"><div><b>${x.n}</b><small>${fmt3(x.p)} ${RS} للوحدة${bulkOf(x.id)&&qty[x.id]>bulkOf(x.id).over?' (سعر الكميات)':''}</small></div><div class="stepper"><button type="button" data-d="-1" data-id="${x.id}" aria-label="نقص ${x.n}">−</button><output>${qty[x.id]}</output><button type="button" data-d="1" data-id="${x.id}" aria-label="زيد ${x.n}"${qty[x.id]>=maxOf(x.id)?' disabled':''}>+</button></div></div>`).join(''):'<p class="empty">السلة فاضية. اختاروا من المنتجات.</p>';
@@ -760,7 +762,7 @@ const openCk=o=>{$('ck').hidden=!o;document.body.style.overflow=o?'hidden':'';if
 $('cartBtn').onclick=()=>openCk(true);$('ckClose').onclick=()=>openCk(false);
 $('ck').addEventListener('click',e=>{if(e.target===$('ck'))openCk(false);const b=e.target.closest('[data-back]');if(b)go(+b.dataset.back)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ck').hidden)openCk(false)});
-$('go2').onclick=()=>{if(!shop.some(x=>qty[x.id]>0))return;if(devIn()&&!radio('size')){$('oErr1').textContent='اختاروا للنسخ الرقمية: تابلت أو آيباد.';return}$('oErr1').textContent='';go(2)};
+$('go2').onclick=()=>{if(CLOSED){$('oErr1').textContent='الطلب متوقف حالياً، المنتجات غير متوفرة.';return}if(!shop.some(x=>qty[x.id]>0))return;if(devIn()&&!radio('size')){$('oErr1').textContent='اختاروا للنسخ الرقمية: تابلت أو آيباد.';return}$('oErr1').textContent='';go(2)};
 document.addEventListener('change',e=>{if(e.target.name==='size')$('oErr1').textContent=''});
 try{const q=JSON.parse(localStorage.getItem('m27qty')||'{}');for(const k in q)if(k in qty)qty[k]=Math.max(0,Math.min(maxOf(k),q[k]|0))}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-id][data-d]');if(!b)return;const id=b.dataset.id;qty[id]=Math.max(0,Math.min(maxOf(id),qty[id]+(+b.dataset.d)));sync()});
@@ -794,7 +796,7 @@ const collect=()=>{
  L.push('الإيصال: '+file.name);
  return {chosen,digi,phys,gift,file,C2,om,fee,L,v}};
 $('go3').onclick=()=>{const r=collect();$('oErr2').textContent=r.err?r.err.join('، '):'';if(r.err)return;$('oReview').textContent=r.L.join('\n');$('oErr').textContent='';go(3)};
-$('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)return;
+$('orderForm').addEventListener('submit',e=>{e.preventDefault();if(ckStep!==3)return;if(CLOSED){toast('الطلب متوقف حالياً، المنتجات غير متوفرة.');return}
  const r=collect();if(r.err){go(2);$('oErr2').textContent=r.err.join('، ');return}
  const {chosen,digi,phys,gift,file,C2,om,fee,L,v}=r;
  if(!chosen.length){go(1);return}
@@ -858,7 +860,7 @@ $('oInv').onclick=async()=>{if(!INV)return;const b=$('oInv');b.disabled=true;try
   const url=cv.toDataURL('image/png');const a=document.createElement('a');a.href=url;a.download='فاتورة-'+INV.oid+'.png';document.body.append(a);a.click();a.remove()}catch(e){toast('ما قدرنا نجهز الفاتورة، جربوا مرة ثانية.')}b.disabled=false};
 let PVID=null;
 const showPV=id=>{const c=CARD[id];if(!c){hidePV();return}PVID=id;const out=maxOf(id)===0,d=discOf(id),n=priceOf(id,c.base),bk=bookOf(id);
- $('pvIn').innerHTML=`<div class="pvimg"><img src="img/${c.img}.jpg" alt="${esc(c.name)}">${d&&!out?`<span class="cb disc">خصم ${Math.round(d)}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?'<span class="cb out">نفد</span>':''}${!out&&hasStock(id)&&leftOf(id)<3?`<span class="cb low${d?' two':''}">قرب النفاذ</span>`:''}${bk?`<button type="button" class="look" data-book="${bk[0]}" data-at="${bk[1]}">تصفحوا الصفحات</button>`:''}</div>
+ $('pvIn').innerHTML=`<div class="pvimg"><img src="img/${c.img}.jpg" alt="${esc(c.name)}">${d&&!out?`<span class="cb disc">خصم ${Math.round(d)}%</span>`:''}${stOf(id).best?'<span class="cb best">★ الأكثر مبيعاً</span>':''}${out?`<span class="cb out">${OUTL()}</span>`:''}${!out&&hasStock(id)&&leftOf(id)<3?`<span class="cb low${d?' two':''}">قرب النفاذ</span>`:''}${bk?`<button type="button" class="look" data-book="${bk[0]}" data-at="${bk[1]}">تصفحوا الصفحات</button>`:''}</div>
  <div class="pvinfo"><h1 id="pvT">${esc(c.name)}</h1>${(g=>g&&okItem(g[0])&&okItem(g[1])?szPick(g,id,'psz'):'')(grpOf(id))}${pgOf(id)}${c.fasel?`<span class="fasel">${c.fasel===1||c.fasel===true?'يجي معها 3 فواصل':esc(c.fasel)}</span>`:''}${bulkNote(id)}${noteOf(id)}<div class="pr">${n!==c.base?`<s>${fmt3(c.base)} ${RS}</s>`:''}<b>${fmt3(n)} ${RS}</b></div>${hasStock(id)&&!out?`<small class="stk">المتبقي في المخزون: ${leftOf(id)}</small>`:''}${c.sub?`<p class="txt">${rsT(esc(c.sub))}</p>`:''}${DEV.includes(id)?`<fieldset class="dpick" id="pvSize"><legend>اختاروا: تابلت أو آيباد؟</legend>${[...document.querySelectorAll('input[name="size"]')].map(r=>`<label class="opt"><input type="radio" name="psize" value="${esc(r.value)}"${r.checked?' checked':''}> ${esc(r.value)}</label>`).join('')}</fieldset><p class="err" id="pvErr" role="alert"></p>`:''}<div class="buy" data-buy="${id}"></div></div>`;
  $('pv').hidden=false;document.body.style.overflow='hidden';$('pv').scrollTop=0;sync()};
 const hidePV=()=>{if($('pv').hidden)return;PVID=null;$('pv').hidden=true;$('pvIn').innerHTML='';if($('ck').hidden&&$('fv').hidden)document.body.style.overflow=''};
@@ -912,7 +914,7 @@ window.orderIdLoading=(async()=>{try{const m=await import('./firebase-config.js'
  window.saveReceipt=(oid,img)=>setDoc(doc(db,'receipts',oid),{img}).catch(()=>{});
  window.getTrack=async id=>{const d=await getDoc(doc(db,'track',id));return d.exists()?d.data():null};
  getDoc(doc(db,'settings','announce')).then(a=>{if(window.showAnn&&a.exists())window.showAnn(a.data())}).catch(()=>{});
- const s=await getDoc(doc(db,'settings','payment'));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);
+ const s=await getDoc(doc(db,'settings','payment'));if(window.setClosed)window.setClosed(!(s.exists()&&s.data().closed===false));if(s.exists()){const d=s.data(),L=[['اسم البنك',d.bank],['اسم صاحب الحساب',d.holder],['رقم الحساب',d.account],['رقم التحويل',d.transfer]].filter(x=>x[1]);
  const box=document.getElementById('payInfo');if(L.length||d.note){box.textContent='';box.className='wide payinfo';const h=document.createElement('b');h.textContent='حولوا المبلغ على:';box.append(h);
  for(const [k,v] of L){const r=document.createElement('div');const kk=document.createElement('span');kk.textContent=k+': ';const vv=document.createElement('strong');vv.textContent=v;r.append(kk,vv);box.append(r)}
  if(d.note){const n=document.createElement('p');n.textContent=d.note;box.append(n)}}}}catch(e){}})();
