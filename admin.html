@@ -56,6 +56,15 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
  .units div{padding:4px 0;font-size:13px}.prow{padding:8px 0;gap:6px}.prow label,.mrow label{font-size:13px}.chk{min-height:40px}
  .box.fold>h2::after{width:28px;height:28px;font-size:20px}
 }
+
+/* المنتجات: بوكسات، 3 في كل صف */
+#prodBox{width:min(1180px,calc(100vw - 32px));margin-right:calc(50% - min(590px,50vw - 16px))}
+#prodRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+#prodRows .prow{grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-radius:16px;padding:14px;background:#fff;box-shadow:0 6px 16px -12px rgba(13,51,64,.35)}
+#prodRows .prow .w2,#prodRows .prow .w4{grid-column:1/-1}
+#prodRows .prow .ph{border-bottom:1px dashed var(--line);padding-bottom:8px}
+@media(max-width:1000px){#prodRows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#prodBox{width:auto;margin-right:0}#prodRows{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
