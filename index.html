@@ -417,7 +417,7 @@ input,select,textarea{min-height:42px;padding:8px 10px;border-radius:10px}
 </div></section>
 <section class="band paper" id="products"><div class="wrap">
  <h2>المنتجات المطبوعة</h2>
- <p class="sub">الأسعار بالريال العماني.</p>
+ <p class="sub" id="curNote">الأسعار بالريال العماني.</p>
  <div class="grid" id="cards"></div>
 </div></section>
 <section class="band lav" id="digital"><div class="wrap">
@@ -898,7 +898,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pv').hidden&&$(
 $('oBack').onclick=()=>{$('steps').hidden=false;openCk(false)};
 fillWil();setCountry();
 $('ctry').value=CC;$('ctry').onchange=e=>{try{localStorage.setItem('m27ctry',e.target.value)}catch(x){}location.reload()};
-if(!ISOM){$('cartSym').innerHTML=RS;document.querySelector('.codebox').hidden=true;$('go2').parentNode.hidden=true;
+if(!ISOM){$('curNote').textContent='الأسعار '+{sa:'بالريال السعودي',ae:'بالدرهم الإماراتي',qa:'بالريال القطري',kw:'بالدينار الكويتي',bh:'بالدينار البحريني'}[CC]+'، والطلب عن طريق رسائل انستجرام.';$('cartSym').innerHTML=RS;document.querySelector('.codebox').hidden=true;$('go2').parentNode.hidden=true;
  $('gulfTxt').innerHTML=`<b>الطلب من ${CTRY[CC].n}</b> يكون عن طريق رسائل انستجرام: انسخوا طلبكم وأرسلوه لنا على 0jd.zs.`;$('copyOrder').hidden=false;$('gulfIg').href='https://ig.me/m/0jd.zs';
  $('copyOrder').onclick=async()=>{const w=CTRY[CC].w,L=shop.filter(x=>qty[x.id]>0).map(x=>`${x.n} × ${qty[x.id]} = ${fmt3(loc(x.p)*qty[x.id])} ${w}`);if(!L.length){$('copyMsg').textContent='السلة فاضية.';return}
   const t=`طلب جديد من ${CTRY[CC].n}\n${L.join('\n')}\nالمجموع: ${$('cartTotal').textContent} ${w}`;
