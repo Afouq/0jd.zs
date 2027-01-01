@@ -264,7 +264,7 @@ else {
     const dest = sh ? destTxt(sh) : "";
     let pa = document.getElementById("printArea"); if (!pa) { pa = document.createElement("div"); pa.id = "printArea"; document.body.append(pa); }
     pa.innerHTML = `<div class="inv-h"><img src="img/logo.png" alt=""><div><b>متجر جنى</b><small>jana dz shop · انستجرام: 0jd.zs</small></div><div class="inv-n"><b>فاتورة الطلب</b><span>${escH(oid)}</span><small>${escH(o.date || "")}</small></div></div>`
-      + (sh ? `<h3>العميل والشحن</h3><table class="inv-t">${row("الاسم", sh.name)}${row("الهاتف", sh.phone)}${row("التوصيل", dest)}${row("المحافظة والولاية", place)}${row("العنوان", sh.addr)}${row("الإيميل", sh.email)}${row("الجهاز للنسخ الرقمية", sh.dev)}</table>`
+      + (sh ? `<h3>العميل والشحن</h3><table class="inv-t">${row("الاسم", sh.name)}${row("الهاتف", sh.phone)}${row("المحافظة والولاية", place)}${row("العنوان", sh.addr)}</table>`
             : `<p class="inv-miss">بيانات العميل ما انحفظت لهذا الطلب، لأنه قبل إضافة الفواتير أو مضاف يدوي. تلقينها في إيميل الطلب.</p>`)
       + `<h3>المنتجات</h3><table class="inv-i"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>`
       + items.map(i => `<tr><td>${escH(NAMES[i.id] || i.id)}</td><td>${escH(i.q)}</td><td>${money(+i.p || 0)}</td><td>${money((+i.p || 0) * (+i.q || 0))}</td></tr>`).join("") + `</tbody></table>`
