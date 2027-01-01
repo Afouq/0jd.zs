@@ -115,6 +115,11 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   <h2>كل منتج (من البداية)</h2>
   <div id="unitRows" class="units"></div>
  </section>
+ <section class="box" id="srcBox" hidden>
+  <h2>من وين عرفونا</h2>
+  <p class="note">من جواب العملاء في الطلب. السؤال اختياري، فبعض الطلبات ما فيها جواب.</p>
+  <div id="srcRows" class="units"></div>
+ </section>
  <section class="box" id="ordBox" hidden>
   <h2>الطلبات الجديدة</h2>
   <p class="note">آخر 20 طلب، وجنب كل طلب حالته اللي يشوفها العميل في «تتبع طلبكم».</p>
@@ -300,6 +305,14 @@ else {
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date()), mon = day.slice(0, 7);
     let snap; try { snap = await getDocs(collection(db, "orders")); } catch { $("vMsg").textContent = "ما قدرت أقرأ المبيعات. تأكدي إنش نشرتي قواعد Firestore الجديدة."; $("vMsg").className = "msg bad"; return; }
     const cost = await loadCosts();
+    /* من وين عرفونا: لو القواعد الجديدة ما انتشرت، يطلع تنبيه بس وباقي الصفحة تشتغل */
+    const SRC = {}; let srcOk = true; try { (await getDocs(collection(db, "src"))).forEach(x => { SRC[x.id] = x.data(); }); } catch { srcOk = false; }
+    { const R = $("srcRows"); R.innerHTML = ""; const cnt = { "انستجرام": 0, "صديق": 0, "أخرى": 0 }, oth = [];
+      for (const k in SRC) { const x = SRC[k]; if (x.s in cnt) cnt[x.s]++; if (x.s === "أخرى" && x.t) oth.push(x.t); }
+      if (!srcOk) { const e = document.createElement("div"); e.textContent = "ما قدرت أقرأ الأجوبة. تأكدي إنش نشرتي قواعد Firestore الجديدة."; R.append(e); }
+      else { const tot = Object.values(cnt).reduce((a, b) => a + b, 0);
+        for (const k in cnt) { const row = document.createElement("div"); const a = document.createElement("span"); a.textContent = k; const b = document.createElement("b"); b.textContent = cnt[k] + (tot ? " (" + Math.round(cnt[k] * 100 / tot) + "%)" : ""); row.append(a, b); R.append(row); }
+        if (oth.length) { const row = document.createElement("div"); const a = document.createElement("span"); a.textContent = "اللي كتبوه في أخرى: " + oth.join("، "); row.append(a); R.append(row); } } }
     const c = { d: 0, m: 0, t: 0 }, g = { d: 0, m: 0, t: 0 }, pf = { d: 0, m: 0, t: 0 }, units = {}, rev = {}, prof = {};
     snap.forEach(x => { const o = x.data(), v = +o.goods || 0, dt = String(o.date || "");
       let op = 0;
@@ -312,7 +325,7 @@ else {
     $("lastOrders").innerHTML = "";
     if (!list.length) { const e = document.createElement("div"); e.textContent = "ما في طلبات محسوبة لين الحين."; $("lastOrders").append(e); }
     for (const o of list.slice(0, 20)) { const row = document.createElement("div"); const a = document.createElement("span");
-      a.textContent = "jd" + String(o.n).padStart(3, "0") + " · " + (o.date || "") + (o.manual ? " · مضاف يدوي" : "") + (o.code ? " · كود " + o.code + " (-" + r3(+o.disc || 0) + ")" : "");
+      a.textContent = "jd" + String(o.n).padStart(3, "0") + " · " + (o.date || "") + (o.manual ? " · مضاف يدوي" : "") + (o.code ? " · كود " + o.code + " (-" + r3(+o.disc || 0) + ")" : "") + (SRC["jd" + String(o.n).padStart(3, "0")] ? " · عرفونا من: " + SRC["jd" + String(o.n).padStart(3, "0")].s + (SRC["jd" + String(o.n).padStart(3, "0")].t ? " (" + SRC["jd" + String(o.n).padStart(3, "0")].t + ")" : "") : "");
       const b = document.createElement("b"); b.textContent = (o.items || []).map(i => (NAMES[i.id] || i.id) + " × " + i.q).join("، ") + " · " + r3(+o.goods || 0) + " "; b.insertAdjacentHTML("beforeend", RS);
       const oid = "jd" + String(o.n).padStart(3, "0"), sel = document.createElement("select"); sel.className = "trk"; sel.setAttribute("aria-label", "حالة الطلب " + oid);
       sel.innerHTML = '<option value="">الحالة: ما تحددت</option>' + TRK.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
@@ -328,7 +341,7 @@ else {
       del.onclick = async () => { if (!confirm("تبين تحذفين الطلب " + oid + "؟ ينشال من المبيعات والربح، وحالة التتبع والإيصال وبيانات الشحن ينحذفون معه.")) return;
         const back = confirm("ترجعين كمياته للمخزون؟\n«OK» = نعم، ترجع.\n«Cancel» = لا، المخزون يبقى مثل ما هو.");
         del.disabled = true;
-        try { const b = writeBatch(db); b.delete(doc(db, "orders", oid)); b.delete(doc(db, "track", oid)); b.delete(doc(db, "receipts", oid)); b.delete(doc(db, "ship", oid));
+        try { const b = writeBatch(db); b.delete(doc(db, "orders", oid)); b.delete(doc(db, "track", oid)); b.delete(doc(db, "receipts", oid)); b.delete(doc(db, "ship", oid)); if (SRC[oid]) b.delete(doc(db, "src", oid));
           if (back) for (const i of (o.items || [])) { const q = Math.floor(+i.q || 0); if (q <= 0) continue; const st = await getDoc(doc(db, "stock", i.id)).catch(() => null); if (st && st.exists() && typeof st.data().left === "number") b.set(doc(db, "stock", i.id), { left: st.data().left + q }); }
           await b.commit(); loadSales(); }
         catch { del.disabled = false; alert("ما انحذف الطلب. تأكدي إنش نشرتي قواعد Firestore الجديدة."); } };
@@ -399,7 +412,7 @@ else {
       say("انضاف الطلب " + id + ".", true); Object.keys(NAMES).forEach(k => $("q-" + k).value = ""); $("mId").value = ""; loadSales();
     } catch { say("ما انضاف. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   };
-  onAdmin((user, admin) => { $("visBox").hidden = $("visitBox").hidden = $("unitBox").hidden = $("ordBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
+  onAdmin((user, admin) => { $("visBox").hidden = $("visitBox").hidden = $("unitBox").hidden = $("srcBox").hidden = $("ordBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
   /* المنتجات: الاسم والسعر والوصف والإخفاء من صفحة المسؤولين، والأسعار الأصلية لو ما انحفظ شي */
   const DEF = {
     a5: { name: "المفكرة المطبوعة A5", price: 12, text: "السنة كاملة بحجم A5. كل ثلاث أيام في صفحة، والجمعة بصفحة كاملة لها، ولكل أسبوع صفحتين. ويجي معها 3 فواصل." },

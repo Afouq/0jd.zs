@@ -70,6 +70,16 @@ service cloud.firestore {
                     && okS(request.resource.data, 'dev')
                     && exists(/databases/$(database)/documents/orders/$(oid));
     }
+    // من وين عرفونا (اختياري): ينحفظ مرة وحدة مع الطلب، والمسؤولين بس يشوفونه ويحذفونه
+    match /src/{oid} {
+      allow read, delete: if isAdmin();
+      allow update: if false;
+      allow create: if request.resource.data.keys().hasOnly(['s', 't'])
+                    && request.resource.data.s in ['انستجرام', 'صديق', 'أخرى']
+                    && request.resource.data.t is string
+                    && request.resource.data.t.size() <= 100
+                    && exists(/databases/$(database)/documents/orders/$(oid));
+    }
     // صورة الإيصال: تنحفظ مرة وحدة مع الطلب (صورة مضغوطة)، والمسؤولين بس يشوفونها ويحذفونها
     match /receipts/{oid} {
       allow read, delete: if isAdmin();
