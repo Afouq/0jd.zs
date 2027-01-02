@@ -32,7 +32,7 @@ button.sec{background:transparent;color:var(--teal)}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
 .units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}#unitRows div{flex-wrap:nowrap;align-items:baseline}#unitRows div>span{flex:1 1 auto;min-width:0}#unitRows div>b{flex:none;white-space:nowrap}.units .rc img{max-width:64px;max-height:80px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}.units .rc{font-size:13px;color:var(--soft)}.units select.trk{width:auto;min-height:36px;padding:4px 10px;font-size:14px;margin:0}.units select.trk.ok{outline:2px solid #3a7d4f}.box h3{font-size:17px;margin:14px 0 8px}
-.manual{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.manual summary{cursor:pointer;font-weight:700}.mrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mrow label{display:grid;gap:4px;font-size:14px}.mrow input,.mrow select{width:130px}.mrow label.wide input{width:min(300px,80vw)}
+.manual{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.manual summary{cursor:pointer;font-weight:700}.mrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mrow label{display:grid;gap:4px;font-size:14px}.mrow input,.mrow select{width:130px}.mrow label.wide input{width:min(300px,80vw)}.mgrp{flex-basis:100%;margin:8px 0 0;font-size:15px;color:var(--teal)}
 .vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.vis small{display:block;color:var(--soft)}.vis b{font-size:28px;color:var(--teal)}
 .prow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line)}
 .prow .w2{grid-column:span 2}.prow .w4{grid-column:1/-1}.prow textarea{min-height:60px;resize:vertical}
@@ -419,7 +419,12 @@ else {
   onAdmin((user, admin) => { $("codeBox").hidden = !admin; if (admin) { loadCode(); loadCodes(); } });
   const BASE = { a5: 12, a6: 8, digi: 2.5, wall: 3, stk: 1.5, fsl: 0.2, bqp: 5, bqd: 3, adkp: 4.5, adkd: 3, rmp: 4, rmd: 2.5, sdp: 6, sdd: 3, utp: 5, utd: 2, utw: 2, uts: 1.5, sqp: 5, sqd: 2, sqw: 2, sqs: 1.5, pa5: 14, pa6: 10.5, pkp: 8.5, pkd: 4, arp: 7.5, ard: 2, utn8: 0.7, utn6: 1, utn5: 1.6, sqn8: 0.7, sqn6: 1, sqn5: 1.6, utk: 8, sqk: 8 };
   const BULK = { bqp: { over: 12, price: 5 }, adkp: { over: 12, price: 0 }, sdp: { over: 12, price: 0 } };
-  const renderManual = () => { $("mQty").innerHTML = ""; for (const id of Object.keys(NAMES)) { const l = document.createElement("label"); l.append(NAMES[id]); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); $("mQty").append(l); } };
+  const MGRP = [["الباقات", ["pa5", "pa6", "pkp", "pkd", "arp", "ard", "utk", "sqk"]], ["مفكرة 2027", ["a5", "a6", "digi", "wall", "stk", "fsl"]], ["المذكرات والمفكرات", ["bqp", "bqd", "adkp", "adkd", "rmp", "rmd", "sdp", "sdd"]], ["منتجات UTAS", ["utp", "utd", "utw", "uts", "utn8", "utn6", "utn5"]], ["منتجات جامعة السلطان قابوس", ["sqp", "sqd", "sqw", "sqs", "sqn8", "sqn6", "sqn5"]]];
+  const mLabel = id => { const n = NAMES[id] || id; return (id === "pa5" || id === "pa6") && !/2027/.test(n) ? "باقة مفكرة 2027 " + id.slice(1).toUpperCase() : n; };
+  const renderManual = () => { const box = $("mQty"); box.innerHTML = ""; const seen = new Set(), groups = MGRP.map(([t, ids]) => [t, ids.filter(id => id in NAMES)]);
+    groups.forEach(([, ids]) => ids.forEach(id => seen.add(id))); groups.push(["منتجات ثانية", Object.keys(NAMES).filter(id => !seen.has(id))]);
+    for (const [t, ids] of groups) { if (!ids.length) continue; const h = document.createElement("h4"); h.className = "mgrp"; h.textContent = t; box.append(h);
+      for (const id of ids) { const l = document.createElement("label"); l.append(mLabel(id)); const q = document.createElement("input"); Object.assign(q, { id: "q-" + id, type: "number", min: 0, max: 50, inputMode: "numeric", placeholder: "0" }); l.append(q); box.append(l); } } };
   renderManual();
   $("mDate").value = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat" }).format(new Date());
   $("mSave").onclick = async () => {
