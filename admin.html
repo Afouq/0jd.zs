@@ -32,7 +32,7 @@ button.sec{background:transparent;color:var(--teal)}
 .msg{font-weight:700;min-height:1.2em}.ok{color:#476b40}.bad{color:#a4485a}
 .note{color:var(--soft);font-size:15px}
 .units div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}#unitRows div{flex-wrap:nowrap;align-items:baseline}#unitRows div>span{flex:1 1 auto;min-width:0}#unitRows div>b{flex:none;white-space:nowrap}.units .rc img{max-width:64px;max-height:80px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}.units .rc{font-size:13px;color:var(--soft)}.units select.trk{width:auto;min-height:36px;padding:4px 10px;font-size:14px;margin:0}.units select.trk.ok{outline:2px solid #3a7d4f}.box h3{font-size:17px;margin:14px 0 8px}
-.manual{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.manual summary{cursor:pointer;font-weight:700}.mrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mrow label{display:grid;gap:4px;font-size:14px}.mrow input,.mrow select{width:130px}
+.manual{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.manual summary{cursor:pointer;font-weight:700}.mrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mrow label{display:grid;gap:4px;font-size:14px}.mrow input,.mrow select{width:130px}.mrow label.wide input{width:min(300px,80vw)}
 .vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.vis small{display:block;color:var(--soft)}.vis b{font-size:28px;color:var(--teal)}
 .prow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line)}
 .prow .w2{grid-column:span 2}.prow .w4{grid-column:1/-1}.prow textarea{min-height:60px;resize:vertical}
@@ -138,9 +138,12 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:
   <p class="note">آخر 20 طلب، كل طلب في بوكس فيه بيانات العميل ومنتجاته، وحالته اللي يشوفها العميل في «تتبع طلبكم».</p>
   <div id="lastOrders" class="ocards"></div>
   <details class="manual"><summary>إضافة طلب ما انحسب</summary>
-   <p class="note">للطلب اللي وصل على الإيميل وما طلع هنا. يتحسب بأسعار اليوم بعد الخصم، والمخزون ما يتغير.</p>
+   <p class="note">للطلب اللي وصل على الإيميل أو في انستجرام وما طلع هنا. يتحسب بأسعار اليوم بعد الخصم، والمخزون ما يتغير. بيانات العميل اللي تكتبينها تطلع في بوكس الطلب وفي فاتورة الشحن. ولطلب أضفتيه قبل بدون بيانات: اكتبي رقمه والبيانات بس، بدون كميات.</p>
    <div class="mrow"><label>رقم الطلب<input id="mId" placeholder="jd000" dir="ltr"></label><label>التاريخ<input id="mDate" type="date"></label>
     <label>التوصيل<select id="mFee"><option value="0">بدون (رقمية)</option><option value="1">مكتب جيناكم 1</option><option value="2">الموقع 2</option></select></label></div>
+   <div class="mrow"><label>اسم العميل<input id="mName" maxlength="80"></label><label>رقم الهاتف<input id="mPhone" type="tel" maxlength="20" dir="ltr"></label>
+    <label>المحافظة<input id="mGov" maxlength="40"></label><label>الولاية<input id="mWil" maxlength="40"></label>
+    <label class="wide">العنوان<input id="mAddr" maxlength="200"></label><label class="wide">ملاحظات<input id="mNote" maxlength="300"></label></div>
    <div id="mQty" class="mrow"></div>
    <button type="button" id="mSave">إضافة الطلب</button>
    <p class="msg" id="mMsg"></p>
@@ -346,7 +349,7 @@ else {
         + `<ul class="oitems">${its.map(i => `<li><span>${escH(NAMES[i.id] || i.id)} × ${escH(i.q)}</span>${money((+i.p || 0) * (+i.q || 0))}</li>`).join("")}</ul>`
         + `<div class="osum">${disc > 0 ? `<div><span>الخصم${o.code ? " (كود " + escH(o.code) + ")" : ""}</span><span>-${money(disc)}</span></div>` : ""}<div><span>مبلغ المنتجات</span>${money(+o.goods || 0)}</div>${fee ? `<div><span>التوصيل (لشركة التوصيل)</span>${money(fee)}</div>` : ""}<div class="otot"><span>المجموع</span>${money((+o.goods || 0) + fee)}</div></div>`
         + (sr ? `<div class="osrc">عرفونا من: <b>${escH(sr.s)}${sr.t ? " (" + escH(sr.t) + ")" : ""}</b></div>` : "");
-      getDoc(doc(db, "ship", oid)).then(x => { const c = row.querySelector(".ocust"); if (!x.exists()) { c.innerHTML = `<small>${o.manual ? "طلب مضاف يدوي، بياناته في الإيميل." : "بيانات العميل في إيميل الطلب."}</small>`; return; }
+      getDoc(doc(db, "ship", oid)).then(x => { const c = row.querySelector(".ocust"); if (!x.exists()) { c.innerHTML = `<small>${o.manual ? "طلب مضاف يدوي بدون بيانات العميل." : "بيانات العميل في إيميل الطلب."}</small>`; return; }
         const sh = x.data(), place = [sh.gov, sh.wil].filter(Boolean).join(" - "), L = (k, v) => v ? `<div><span>${k}</span><b>${escH(v)}</b></div>` : "";
         c.innerHTML = L("الاسم", sh.name) + L("الهاتف", sh.phone) + L("الإيميل", sh.email) + L("التوصيل", destTxt(sh)) + L("المحافظة والولاية", place) + L("العنوان", sh.addr) + L("الجهاز", sh.dev)
           + (sh.gift === "نعم" ? L("هدية", "نعم") + L("رقم المُهدى له", sh.giftPhone) + L("رسالة الهدية", sh.giftMsg) : "") + L("ملاحظات", sh.notes); }).catch(() => { row.querySelector(".ocust").innerHTML = "<small>ما قدرت أقرأ بيانات العميل.</small>"; });
@@ -426,13 +429,24 @@ else {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return say("اختاري التاريخ.");
     const n = +mm[1]; if ("jd" + String(n).padStart(3, "0") !== id) return say("رقم الطلب ليس بالشكل الصحيح، اكتبيه مثل jd000.");
     try {
-      if ((await getDoc(doc(db, "orders", id))).exists()) return say("هذا الطلب محسوب من قبل.");
+      const MF = ["mName", "mPhone", "mGov", "mWil", "mAddr", "mNote"], mv = k => $(k).value.trim(), hasShip = MF.some(k => mv(k));
+      const saveShipM = f => setDoc(doc(db, "ship", id), { name: mv("mName"), phone: mv("mPhone"), dest: ({ 0: "رقمي", 1: "مكتب", 2: "الموقع" })[f] || "", gov: mv("mGov"), wil: mv("mWil"), addr: mv("mAddr"), notes: mv("mNote") }).then(() => true, () => false);
+      const clearM = () => { Object.keys(NAMES).forEach(k => $("q-" + k).value = ""); MF.forEach(k => $(k).value = ""); $("mId").value = ""; };
+      const od = await getDoc(doc(db, "orders", id));
+      if (od.exists()) {
+        const anyQ = Object.keys(NAMES).some(k => +$("q-" + k).value > 0);
+        if (!od.data().manual || anyQ || !hasShip) return say("هذا الطلب محسوب من قبل.");
+        if ((await getDoc(doc(db, "ship", id))).exists()) return say("هذا الطلب عنده بيانات عميل من قبل.");
+        if (!(await saveShipM(+od.data().fee || 0))) return say("ما انحفظت بيانات العميل.");
+        say("انحفظت بيانات العميل للطلب " + id + ".", true); clearM(); loadSales(); return;
+      }
       const ps = await getDoc(doc(db, "settings", "products")); const it = ps.exists() ? (ps.data().items || {}) : {}; if (ps.exists() && tsOf(ps.data()) < FIX_AT) { for (const k in FIXP) it[k] = { ...(it[k] || {}), price: FIXP[k] }; it.a5 = { ...it.a5, discount: 12.5 }; }
       const items = []; let goods = 0;
       for (const k of Object.keys(NAMES)) { const q = Math.floor(+$("q-" + k).value || 0); if (q > 0) { const d = Math.round((+((it[k] || {}).discount) || 0) * 10000) / 10000; const bk = BULK[k], base = bk && bk.price > 0 && q > bk.over ? bk.price : BASE[k]; const p = Math.round(base * (100 - (d > 0 && d < 100 ? d : 0)) * 10) / 1000; items.push({ id: k, q, p }); goods += p * q; } }
       if (!items.length) return say("اكتبي كمية منتج واحد على الأقل.");
       await setDoc(doc(db, "orders", id), { n, items, goods: Math.round(goods * 1000) / 1000, fee: +$("mFee").value, date, manual: true });
-      say("انضاف الطلب " + id + ".", true); Object.keys(NAMES).forEach(k => $("q-" + k).value = ""); $("mId").value = ""; loadSales();
+      const shipOk = hasShip ? await saveShipM(+$("mFee").value) : true;
+      say(shipOk ? "انضاف الطلب " + id + "." : "انضاف الطلب " + id + "، بس بيانات العميل ما انحفظت.", shipOk); clearM(); loadSales();
     } catch { say("ما انضاف. تأكدي إنش نشرتي قواعد Firestore الجديدة."); }
   };
   onAdmin((user, admin) => { $("visBox").hidden = $("visitBox").hidden = $("unitBox").hidden = $("srcBox").hidden = $("ordBox").hidden = !admin; if (admin) { loadVisits(); loadSales(); } });
